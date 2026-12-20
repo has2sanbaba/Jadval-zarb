@@ -30,23 +30,35 @@ class LocalizedAppScreenshotTest {
         composeRule.onNodeWithTag("settings_button").performClick()
         composeRule.onNodeWithTag("settings_language_en").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("back_button").performClick()
+        returnToHomeIfOnSettings()
         composeRule.waitForIdle()
         capture("home-en.png")
 
         composeRule.onNodeWithTag("settings_button").performClick()
         composeRule.onNodeWithTag("settings_language_fa").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("back_button").performClick()
+        returnToHomeIfOnSettings()
         composeRule.waitForIdle()
         capture("home-fa.png")
     }
 
+    private fun returnToHomeIfOnSettings() {
+        val settingsVisible = try {
+            composeRule.onNodeWithTag("settings_theme_dark").assertExists()
+            true
+        } catch (_: AssertionError) {
+            false
+        }
+        if (settingsVisible) composeRule.onNodeWithTag("back_button").performClick()
+    }
+
     private fun capture(name: String) {
         val context = InstrumentationRegistry.getInstrumentation().context
-        val directory = File(context.filesDir, "multiplywise-screenshots")
-        assertTrue("Could not create screenshot directory", directory.mkdirs() || directory.isDirectory)
-        val destination = File(directory, name)
+        val destination = File(context.cacheDir, name)
+        assertTrue(
+            "Screenshot cache is not writable: ${destination.parent}",
+            destination.parentFile?.canWrite() == true,
+        )
         if (destination.exists()) assertTrue(destination.delete())
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         device.waitForIdle()

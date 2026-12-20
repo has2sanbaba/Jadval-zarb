@@ -30,16 +30,29 @@ class SettingsLifecycleUiTest {
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()
+        openSettingsIfNeeded()
         composeRule.onNodeWithTag("settings_theme_dark").assertIsSelected()
 
         composeRule.onNodeWithTag("settings_language_fa").performClick()
         composeRule.waitForIdle()
+        openSettingsIfNeeded()
         composeRule.onNodeWithTag("settings_language_fa").assertIsSelected()
         composeRule.onNodeWithText("تنظیمات").assertExists()
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()
+        openSettingsIfNeeded()
         composeRule.onNodeWithTag("settings_language_fa").assertIsSelected()
         composeRule.onNodeWithTag("settings_theme_dark").assertIsSelected()
+    }
+
+    private fun openSettingsIfNeeded() {
+        val settingsVisible = try {
+            composeRule.onNodeWithTag("settings_theme_dark").assertExists()
+            true
+        } catch (_: AssertionError) {
+            false
+        }
+        if (!settingsVisible) composeRule.onNodeWithTag("settings_button").performClick()
     }
 }

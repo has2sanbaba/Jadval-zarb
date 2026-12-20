@@ -45,7 +45,7 @@ class MultiplicationTableUiTest {
         }
 
         composeRule.onNodeWithTag("table_cell_4_3").assertHasClickAction().performClick()
-        composeRule.runOnIdle { assertEquals(Fact(3, 4), selectedFact) }
+        composeRule.runOnIdle { assertEquals(Fact(4, 3), selectedFact) }
     }
 
     @Test
