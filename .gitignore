@@ -1,0 +1,19 @@
+# Gradle and Android Studio
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+
+# Local Android environment and keys
+*.jks
+*.keystore
+keystore.properties
+
+# Emulator and profiling output
+captures/
+*.hprof
+*.trace
+
+# Generated screenshots from local emulator runs (checked-in CI samples live in docs/screenshots)
+artifacts/screenshots/

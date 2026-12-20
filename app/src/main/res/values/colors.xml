@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_ink">#173B4A</color>
+    <color name="brand_teal">#1B7180</color>
+    <color name="brand_orange">#EF9A55</color>
+    <color name="brand_cream">#FFF7EA</color>
+    <color name="splash_background">#173B4A</color>
+</resources>

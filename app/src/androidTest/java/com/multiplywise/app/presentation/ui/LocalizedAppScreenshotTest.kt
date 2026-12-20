@@ -1,0 +1,50 @@
+package com.multiplywise.app.presentation.ui
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import com.multiplywise.app.MainActivity
+import java.io.File
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** Captures genuine emulator renders of the running app into app-private test output for CI. */
+class LocalizedAppScreenshotTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun captureEnglishAndPersianHomeScreens() {
+        val welcome = composeRule.onNodeWithTag("welcome_begin")
+        if (welcome.fetchSemanticsNodes().isNotEmpty()) welcome.performClick()
+
+        composeRule.onNodeWithTag("settings_button").performClick()
+        composeRule.onNodeWithTag("settings_language_en").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("back_button").performClick()
+        composeRule.waitForIdle()
+        capture("home-en.png")
+
+        composeRule.onNodeWithTag("settings_button").performClick()
+        composeRule.onNodeWithTag("settings_language_fa").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("back_button").performClick()
+        composeRule.waitForIdle()
+        capture("home-fa.png")
+    }
+
+    private fun capture(name: String) {
+        val context = InstrumentationRegistry.getInstrumentation().context
+        val directory = File(context.filesDir, "multiplywise-screenshots")
+        assertTrue("Could not create screenshot directory", directory.mkdirs() || directory.isDirectory)
+        val destination = File(directory, name)
+        if (destination.exists()) assertTrue(destination.delete())
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        device.waitForIdle()
+        assertTrue("Failed to capture ${destination.absolutePath}", device.takeScreenshot(destination))
+        assertTrue("Screenshot is empty: ${destination.absolutePath}", destination.length() > 0L)
+    }
+}
