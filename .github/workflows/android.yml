@@ -79,8 +79,14 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 900
+          disk-size: 4G
+          ram-size: 2048M
+          heap-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          pre-emulator-launch-script: |
+            df -hP / | tail -n 1 | sed 's/^/::notice title=Emulator runner disk::/'
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then echo '::notice title=Emulator runner KVM::available'; else echo '::warning title=Emulator runner KVM::unavailable'; fi
           script: |
             log_file="${RUNNER_TEMP}/gradle-instrumented-tests.log"
             if ./gradlew --no-daemon :app:connectedDebugAndroidTest --console=plain >"${log_file}" 2>&1; then

@@ -50,10 +50,10 @@ android {
     }
 }
 
-val composeBom = platform("androidx.compose:compose-bom:2025.10.01")
+val composeBom = "androidx.compose:compose-bom:2025.10.01"
 
 dependencies {
-    implementation(composeBom)
+    implementation(platform(composeBom))
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
@@ -64,7 +64,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 
-    androidTestImplementation(composeBom)
+    androidTestImplementation(platform(composeBom))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:core:1.6.1")
