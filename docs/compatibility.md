@@ -37,7 +37,7 @@ A pinned version alone does not prove runtime compatibility. Gradle/AGP must res
 | Tablet, foldable, split screen, rotation, large font | Layout is adaptive/scrollable in code; these form factors have not been manually verified. |
 | Persian RTL and English LTR | Locale resources and UI tests exist; manual visual/accessibility review remains outstanding until the emulator evidence is inspected. |
 | TalkBack, contrast/accessibility audit | Not manually verified. |
-| Release signing | Workflow is configured to require a persistent secret keystore; secret availability is unknown to this integration and no signed release has been verified yet. |
+| Release signing | Run `50651592271` on `b70d025` built and verified a signed APK/AAB against the configured keystore; Bundletool validation and API 35 smoke install passed. Publication failed before tag creation because the runner had no Git committer identity. Key durability/backup remains publisher-attested; no GitHub Release or tag exists. |
 
 ## Build outputs
 
@@ -46,4 +46,4 @@ A pinned version alone does not prove runtime compatibility. Gradle/AGP must res
 - Connected Android-test report: `app/build/reports/androidTests/connected/`.
 - Real emulator screenshots: generated in the target debug app's private cache, retrieved by CI with `run-as com.zarbiqo.app.debug`, and uploaded as `zarbiqo-emulator-evidence`. They are CI evidence, not committed screenshots.
 
-See [Testing](testing.md) for commands and evidence policy. The post-merge Android CI run `50643644846` on main commit `b84428d` passed the debug build, lint, JVM unit tests, and API 35 instrumentation on 2026-12-20. This verifies the debug/test path only; it does not verify release signing, API 21 runtime, or device/accessibility claims.
+See [Testing](testing.md) for commands and evidence policy. Android CI run `50644804814` on main commit `b70d025` passed the debug build, lint, JVM unit tests, and API 35 instrumentation on 2026-12-20. Release run `50651592271` on the same commit also passed tests, signing checks, AAB validation, and API 35 smoke installation, but stopped before tag creation/publication because the runner lacked Git committer identity. Neither run establishes API 21 runtime or manual device/accessibility claims; key durability remains the publisher's responsibility.

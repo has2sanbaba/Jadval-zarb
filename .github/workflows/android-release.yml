@@ -349,6 +349,9 @@ jobs:
               echo "::error::Release tag already exists; it will not be moved or overwritten."
               exit 1
             fi
+            # Annotated tags need a committer identity; set GitHub Actions' public bot identity locally.
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git tag -a "$RELEASE_TAG" "$GITHUB_SHA" -m "Zarbiqo ${RELEASE_VERSION}"
             git push origin "$RELEASE_TAG"
           else
