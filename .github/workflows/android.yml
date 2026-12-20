@@ -25,12 +25,35 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Install Android SDK platforms
+        id: android-sdk
         uses: android-actions/setup-android@v4
+        continue-on-error: true
         with:
           packages: |-
             platforms;android-36
             build-tools;36.0.0
             platform-tools
+      - name: Retry SDK package install with diagnostic output
+        if: steps.android-sdk.outcome == 'failure'
+        shell: bash
+        run: |
+          log_file="${RUNNER_TEMP}/android-sdk-install.log"
+          if sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" >"${log_file}" 2>&1; then
+            cat "${log_file}"
+            echo "::warning title=Android SDK retry::The setup action failed, but sdkmanager installed the requested packages on retry."
+          else
+            status=$?
+            cat "${log_file}"
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              line="${line//$'\n'/'%0A'}"
+              line="${line//':'/'%3A'}"
+              line="${line//','/'%2C'}"
+              printf '::error title=Android SDK package install::%s\n' "${line}"
+            done < <(tail -n 30 "${log_file}")
+            exit "${status}"
+          fi
       - name: Run unit tests, lint, and debug build
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
       - name: Upload debug APK
@@ -56,12 +79,35 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Install Android SDK platforms
+        id: android-sdk
         uses: android-actions/setup-android@v4
+        continue-on-error: true
         with:
           packages: |-
             platforms;android-36
             build-tools;36.0.0
             platform-tools
+      - name: Retry SDK package install with diagnostic output
+        if: steps.android-sdk.outcome == 'failure'
+        shell: bash
+        run: |
+          log_file="${RUNNER_TEMP}/android-sdk-install.log"
+          if sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools" >"${log_file}" 2>&1; then
+            cat "${log_file}"
+            echo "::warning title=Android SDK retry::The setup action failed, but sdkmanager installed the requested packages on retry."
+          else
+            status=$?
+            cat "${log_file}"
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              line="${line//$'\n'/'%0A'}"
+              line="${line//':'/'%3A'}"
+              line="${line//','/'%2C'}"
+              printf '::error title=Android SDK package install::%s\n' "${line}"
+            done < <(tail -n 30 "${log_file}")
+            exit "${status}"
+          fi
       - name: Start API 35 emulator and run instrumented tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
