@@ -42,6 +42,6 @@ After publication, download the APK, AAB, and `SHA256SUMS.txt` from the release 
 
 ## Status and publisher checks
 
-The repository currently has no published GitHub release or version tag. The connected GitHub integration could not list repository secret names (HTTP 403), so secret presence is unknown. The workflow must test availability safely at run time. Until all four secrets are configured and a release run reports successful signing, verification, and publication, do not call any build signed or any release published.
+As of 2026-12-20, the repository has no published GitHub release or version tag. Although the connected GitHub integration could not list secret names (HTTP 403), release run `50651592271` on `b70d025` confirmed the required signing inputs were present and usable: the signed APK/AAB, APK/AAB signature checks, Bundletool validation, and API 35 APK smoke test all passed. The publish job failed before creating/pushing the tag because the runner lacked Git committer identity; the workflow now configures the GitHub Actions bot identity before annotated-tag creation. The verified APK/AAB remain only as a temporary Actions artifact; no tag or public release was created. The run cannot prove the keystore is durably backed up or will be reused; the publisher must confirm persistent key custody before retrying publication.
 
 Google Play package-name availability for `com.zarbiqo.app` has not been verified. Confirm it in the publisher's Play Console before store submission.
