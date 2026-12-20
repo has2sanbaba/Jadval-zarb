@@ -17,4 +17,5 @@ captures/
 
 # Generated release and emulator evidence
 artifacts/screenshots/
+artifacts/diagnostics/
 release-dist/
