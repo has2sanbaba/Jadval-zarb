@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MultiplyWise | ضرب‌یار</string>
-    <string name="brand_name">MultiplyWise</string>
-    <string name="brand_tagline">Understand it. Use it. Remember it.</string>
+    <string name="app_name">Zarbiqo</string>
+    <string name="brand_name">Zarbiqo</string>
+    <string name="brand_descriptor">Multiplication &amp; Math Games</string>
+    <string name="brand_tagline">Play. Practice. Master.</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_learn">Learn</string>
@@ -49,7 +50,7 @@
     <string name="home_progress_card">Your learning so far</string>
     <string name="home_due_count">%1$s facts ready to review</string>
     <string name="home_no_due">No facts are waiting for review. Choose a lesson or practise something new.</string>
-    <string name="home_welcome">Welcome to MultiplyWise</string>
+    <string name="home_welcome">Welcome to Zarbiqo</string>
     <string name="home_welcome_body">No age or grade required. Start from the beginning, or explore what you already know.</string>
     <string name="welcome_choose_language">Choose your language</string>
     <string name="welcome_style_title">Choose a presentation style</string>
@@ -239,9 +240,9 @@
     <string name="settings_delete_confirm_body">This removes your local practice history and cannot be undone.</string>
     <string name="settings_data_deleted">Learning progress has been removed from this device.</string>
     <string name="settings_privacy">Privacy and data</string>
-    <string name="settings_about">About MultiplyWise</string>
-    <string name="about_title">About MultiplyWise</string>
-    <string name="about_body">MultiplyWise is an offline-first multiplication learning app. It connects equal groups, visual models, strategies, practice and review so people can learn from the beginning or strengthen facts they already know.</string>
+    <string name="settings_about">About Zarbiqo</string>
+    <string name="about_title">About Zarbiqo</string>
+    <string name="about_body">Zarbiqo is an offline-first multiplication learning app. It connects equal groups, visual models, strategies, practice and review so people can learn from the beginning or strengthen facts they already know.</string>
     <string name="privacy_title">Privacy by design</string>
     <string name="privacy_body">No account is required. Lessons and progress are stored locally in private app storage. The app requests no network permission and includes no advertising or analytics SDK. Learning history is not sent to a server. You can delete it in Settings.</string>
     <string name="privacy_storage">Local data includes language and display preferences, and fact-level attempt counts, hints, review dates and mastery evidence.</string>
@@ -263,7 +264,7 @@
     <string name="lesson_example_equation">4 × 3 = 12</string>
     <string name="lesson_example_addition">3 + 3 + 3 + 3 = 12</string>
     <string name="table_fact_accessibility">%1$s times %2$s equals %3$s</string>
-    <string name="topbar_title_home">MultiplyWise</string>
+    <string name="topbar_title_home">Zarbiqo</string>
     <string name="topbar_title_learn">Learning path</string>
     <string name="topbar_title_table">Multiplication table</string>
     <string name="topbar_title_practice">Practice</string>

@@ -41,7 +41,7 @@ Run on an attached device/emulator with:
 3. launch a Google APIs x86_64 emulator on API 35 and run connected tests;
 4. pull the test-generated English/Persian PNGs and upload emulator evidence and reports.
 
-Artifacts are named `multiplywise-debug-apk` and `multiplywise-emulator-evidence`. Check the run's actual conclusion and logs before reporting a pass. The workflow configuration itself is not a test result.
+Artifacts are named `zarbiqo-debug-apk` and `zarbiqo-emulator-evidence`. Check the run's actual conclusion and logs before reporting a pass. The workflow configuration itself is not a test result.
 
 ## Verification boundaries
 

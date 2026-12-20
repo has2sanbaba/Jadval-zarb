@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MultiplyWise"
+rootProject.name = "Zarbiqo"
 include(":app")

@@ -2,7 +2,7 @@
 
 ## Scope
 
-MultiplyWise is a single-process, single-activity Kotlin application. Jetpack Compose renders the interface; the application has no backend, account service, network permission, analytics SDK, or native-code module. The code is organized into domain, data, presentation-state, and UI packages rather than a large framework stack.
+Zarbiqo is a single-process, single-activity Kotlin application. Jetpack Compose renders the interface; the application has no backend, account service, network permission, analytics SDK, or native-code module. The code is organized into domain, data, presentation-state, and UI packages rather than a large framework stack.
 
 ## Layers and ownership
 
