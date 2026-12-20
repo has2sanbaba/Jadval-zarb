@@ -71,9 +71,9 @@ class FactProgressTest {
         assertEquals(5, progress.successfulSessions)
         assertEquals(LearningStatus.MASTERED, progress.status(start + 5 * FactProgress.MIN_EVIDENCE_GAP_MILLIS))
         assertEquals(
+            "A mastered fact can become due for another review.",
             LearningStatus.NEEDS_REVIEW,
             progress.status(progress.dueAtMillis),
-            "A mastered fact can become due for another review.",
         )
 
         val oneError = progress.recordAttempt(
