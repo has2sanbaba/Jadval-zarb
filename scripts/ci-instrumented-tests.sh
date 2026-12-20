@@ -12,7 +12,7 @@ else
     line="${line//$'\r'/'%0D'}"
     line="${line//$'\n'/'%0A'}"
     printf '::error title=Instrumented test output::%s\n' "${line}"
-  done < <(grep -iE 'error|fail|exception|what went wrong|execution failed|could not|caused by' "${log_file}" | tail -n 35)
+  done < <(grep -iE '^e:|^w:|error|fail|exception|what went wrong|execution failed|could not|caused by' "${log_file}" | tail -n 35)
   exit "${status}"
 fi
 
