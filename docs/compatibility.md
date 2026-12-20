@@ -29,9 +29,9 @@ A pinned version alone does not prove runtime compatibility. Gradle/AGP must res
 
 | Claim | Evidence/status |
 | --- | --- |
-| API 36 debug compilation and lint | GitHub Actions `build-and-unit-test` job; pending until a green run is recorded. |
-| Domain unit tests | Same CI job; pending until a green run is recorded. |
-| Compose/repository instrumentation | Workflow is configured on API 35 x86_64 Google APIs emulator; pending until its job passes. |
+| API 36 debug compilation and lint | Passed in post-merge Android CI run `50643644846` on main commit `b84428d` (2026-12-20); debug APK uploaded. |
+| Domain unit tests | Passed in the same run, `50643644846`. |
+| Compose/repository instrumentation | Passed on the API 35 x86_64 Google APIs emulator in run `50643644846`; screenshots and test reports uploaded. |
 | API 21 install/runtime | Not tested in the authoring sandbox; still requires a real API 21 emulator/device run. |
 | Physical ARM device/ABI matrix | Not tested. No ABI filters are configured. |
 | Tablet, foldable, split screen, rotation, large font | Layout is adaptive/scrollable in code; these form factors have not been manually verified. |
@@ -46,4 +46,4 @@ A pinned version alone does not prove runtime compatibility. Gradle/AGP must res
 - Connected Android-test report: `app/build/reports/androidTests/connected/`.
 - Real emulator screenshots: generated in the target debug app's private cache, retrieved by CI with `run-as com.zarbiqo.app.debug`, and uploaded as `zarbiqo-emulator-evidence`. They are CI evidence, not committed screenshots.
 
-See [Testing](testing.md) for commands and evidence policy. The last recorded successful CI run predates the Zarbiqo rebrand; the rebranded commit still requires a fresh green run before it is called verified.
+See [Testing](testing.md) for commands and evidence policy. The post-merge Android CI run `50643644846` on main commit `b84428d` passed the debug build, lint, JVM unit tests, and API 35 instrumentation on 2026-12-20. This verifies the debug/test path only; it does not verify release signing, API 21 runtime, or device/accessibility claims.

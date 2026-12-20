@@ -45,7 +45,7 @@ Artifacts are named `zarbiqo-debug-apk` and `zarbiqo-emulator-evidence`. Check t
 
 ## Verification boundaries
 
-The authoring shell had no Java, Gradle, Android SDK, `adb`, or emulator. Consequently, no local build/test result is claimed. Until CI is run successfully, all test outcomes remain **pending**. An API 35 emulator run does not establish runtime compatibility on API 21 or every manufacturer/ABI.
+The authoring shell had no Java, Gradle, Android SDK, `adb`, or emulator, so no local build/test result is claimed. The post-merge Android CI run `50643644846` on main commit `b84428d` (2026-12-20) passed the debug build, lint, JVM unit tests, and connected tests on a Google APIs x86_64 API 35 emulator; screenshots and reports were uploaded. This is a green debug/test result, not release verification. An API 35 emulator run does not establish runtime compatibility on API 21 or every manufacturer/ABI.
 
 Even after green CI, these tasks remain manual unless separately recorded: TalkBack and switch-access review; large-font and color/contrast review; physical Android 5/API 21 install/run; ARM device check; small-width, landscape, tablet, foldable, and split-screen review; and signed release verification. No release key is stored in the repository.
 
