@@ -53,12 +53,14 @@ class LocalizedAppScreenshotTest {
     }
 
     private fun capture(name: String) {
-        val context = InstrumentationRegistry.getInstrumentation().context
-        val destination = File(context.cacheDir, name)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = context.cacheDir
         assertTrue(
-            "Screenshot cache is not writable: ${destination.parent}",
-            destination.parentFile?.canWrite() == true,
+            "Could not create screenshot cache: ${directory.absolutePath}",
+            directory.mkdirs() || directory.isDirectory,
         )
+        assertTrue("Screenshot cache is not writable: ${directory.absolutePath}", directory.canWrite())
+        val destination = File(directory, name)
         if (destination.exists()) assertTrue(destination.delete())
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         device.waitForIdle()

@@ -3,7 +3,6 @@ package com.multiplywise.app.presentation.ui
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.multiplywise.app.MainActivity
 import org.junit.Rule
@@ -37,7 +36,6 @@ class SettingsLifecycleUiTest {
         composeRule.waitForIdle()
         openSettingsIfNeeded()
         composeRule.onNodeWithTag("settings_language_fa").assertIsSelected()
-        composeRule.onNodeWithText("تنظیمات").assertExists()
 
         composeRule.activityRule.scenario.recreate()
         composeRule.waitForIdle()

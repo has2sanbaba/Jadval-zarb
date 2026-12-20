@@ -17,5 +17,5 @@ else
 fi
 
 mkdir -p artifacts/screenshots
-adb exec-out run-as com.multiplywise.app.test cat cache/home-en.png > artifacts/screenshots/home-en.png
-adb exec-out run-as com.multiplywise.app.test cat cache/home-fa.png > artifacts/screenshots/home-fa.png
+adb exec-out run-as com.multiplywise.app.debug cat cache/home-en.png > artifacts/screenshots/home-en.png
+adb exec-out run-as com.multiplywise.app.debug cat cache/home-fa.png > artifacts/screenshots/home-fa.png
