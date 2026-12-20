@@ -257,7 +257,7 @@
     <string name="status_mastered">Mastered</string>
     <string name="equation_format">%1$s × %2$s = %3$s</string>
     <string name="equation_question">%1$s × %2$s = ?</string>
-    <string name="equation_missing_first">? × %1$s = %2$s</string>
+    <string name="equation_missing_first">\u003F × %1$s = %2$s</string>
     <string name="equation_missing_second">%1$s × ? = %2$s</string>
     <string name="equation_statement">%1$s × %2$s = %3$s</string>
     <string name="lesson_example_equation">4 × 3 = 12</string>
