@@ -15,5 +15,6 @@ captures/
 *.hprof
 *.trace
 
-# Generated screenshots from local emulator runs (checked-in CI samples live in docs/screenshots)
+# Generated release and emulator evidence
 artifacts/screenshots/
+release-dist/

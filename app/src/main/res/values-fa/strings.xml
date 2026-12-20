@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MultiplyWise | ضرب‌یار</string>
-    <string name="brand_name">ضرب‌یار</string>
-    <string name="brand_tagline">بفهمش، به‌کارش ببر، به‌خاطر بسپار.</string>
+    <string name="app_name">زربی‌کو</string>
+    <string name="brand_name">زربی‌کو</string>
+    <string name="brand_descriptor">ضرب و بازی‌های ریاضی</string>
+    <string name="brand_tagline">بازی کن، تمرین کن، مسلط شو.</string>
 
     <string name="nav_home">خانه</string>
     <string name="nav_learn">یادگیری</string>
@@ -49,7 +50,7 @@
     <string name="home_progress_card">تا اینجا چه آموخته‌ای</string>
     <string name="home_due_count">%1$s واقعیت آمادهٔ مرور</string>
     <string name="home_no_due">فعلاً چیزی برای مرور نمانده است. یک درس انتخاب کن یا مطلب تازه‌ای تمرین کن.</string>
-    <string name="home_welcome">به ضرب‌یار خوش آمدی</string>
+    <string name="home_welcome">به زربی‌کو خوش آمدی</string>
     <string name="home_welcome_body">لازم نیست سن یا پایه‌ات را بگویی. از ابتدا شروع کن یا دانسته‌هایت را بررسی کن.</string>
     <string name="welcome_choose_language">زبان برنامه را انتخاب کن</string>
     <string name="welcome_style_title">سبک نمای برنامه را انتخاب کن</string>
@@ -239,9 +240,9 @@
     <string name="settings_delete_confirm_body">سابقهٔ تمرین محلی پاک می‌شود و امکان بازگرداندنش نیست.</string>
     <string name="settings_data_deleted">پیشرفت یادگیری از این دستگاه پاک شد.</string>
     <string name="settings_privacy">حریم خصوصی و داده‌ها</string>
-    <string name="settings_about">دربارهٔ ضرب‌یار</string>
-    <string name="about_title">دربارهٔ ضرب‌یار</string>
-    <string name="about_body">ضرب‌یار برنامه‌ای آفلاین‌محور برای یادگیری ضرب است. این برنامه گروه‌های مساوی، مدل‌های دیداری، راهبردها، تمرین و مرور را به هم پیوند می‌دهد تا هرکس بتواند از ابتدا یاد بگیرد یا دانسته‌هایش را تقویت کند.</string>
+    <string name="settings_about">دربارهٔ زربی‌کو</string>
+    <string name="about_title">دربارهٔ زربی‌کو</string>
+    <string name="about_body">زربی‌کو برنامه‌ای آفلاین‌محور برای یادگیری ضرب است. این برنامه گروه‌های مساوی، مدل‌های دیداری، راهبردها، تمرین و مرور را به هم پیوند می‌دهد تا هرکس بتواند از ابتدا یاد بگیرد یا دانسته‌هایش را تقویت کند.</string>
     <string name="privacy_title">حریم خصوصی از آغاز</string>
     <string name="privacy_body">به حساب کاربری نیازی نیست. درس‌ها و پیشرفت در فضای خصوصی برنامه روی همین دستگاه ذخیره می‌شوند. برنامه مجوز شبکه نمی‌خواهد و تبلیغات یا ابزار تحلیل‌گر ندارد. سابقهٔ یادگیری به سرور فرستاده نمی‌شود. می‌توانی آن را از تنظیمات پاک کنی.</string>
     <string name="privacy_storage">دادهٔ محلی شامل زبان و تنظیمات نمایش، شمار پاسخ‌های هر واقعیت، استفاده از راهنمایی، زمان مرور و شواهد یادگیری است.</string>
@@ -263,7 +264,7 @@
     <string name="lesson_example_equation">۴ × ۳ = ۱۲</string>
     <string name="lesson_example_addition">۳ + ۳ + ۳ + ۳ = ۱۲</string>
     <string name="table_fact_accessibility">%1$s ضربدر %2$s برابر است با %3$s</string>
-    <string name="topbar_title_home">ضرب‌یار</string>
+    <string name="topbar_title_home">زربی‌کو</string>
     <string name="topbar_title_learn">مسیر یادگیری</string>
     <string name="topbar_title_table">جدول ضرب</string>
     <string name="topbar_title_practice">تمرین</string>

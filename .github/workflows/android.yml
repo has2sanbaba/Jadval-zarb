@@ -2,8 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: ["**"]
+    branches: ["main"]
   pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +12,7 @@ permissions:
 
 jobs:
   build-and-unit-test:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     name: Build, lint, and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -48,12 +50,13 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: multiplywise-debug-apk
+          name: zarbiqo-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
   instrumented-tests:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     needs: build-and-unit-test
     name: Emulator UI, persistence, and screenshots (API 35)
     runs-on: ubuntu-latest
@@ -104,7 +107,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: multiplywise-emulator-evidence
+          name: zarbiqo-emulator-evidence
           path: |
             artifacts/screenshots/
             app/build/reports/androidTests/connected/

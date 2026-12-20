@@ -17,7 +17,7 @@
 
 Compile SDK is the platform used to compile; target SDK selects behavior/compatibility opt-ins; minimum SDK is the lowest Android API declared by the app. API 36 was selected as the pinned build platform, not asserted to be the newest API at all later dates. The CI runner installs platform/build tools 36 and Java 17.
 
-The app code is Kotlin/Compose and adds no NDK, JNI, or `abiFilters`. No ABI-specific source path is used. This is not a claim that every transitive artifact is native-free; verify the final APK/AAB package entries if a native dependency is added or the distribution format changes. Build variants currently produce an ordinary debug APK; there is no release keystore or signed release claim.
+The app code is Kotlin/Compose and adds no NDK, JNI, or `abiFilters`. No ABI-specific source path is used. This is not a claim that every transitive artifact is native-free; verify the final APK/AAB package entries if a native dependency is added or the distribution format changes. The debug output is not a production release. Release-signing configuration is present, but a signed release may be built only when all four repository signing secrets are configured and verification succeeds.
 
 ## API-level compatibility work
 
@@ -37,13 +37,13 @@ A pinned version alone does not prove runtime compatibility. Gradle/AGP must res
 | Tablet, foldable, split screen, rotation, large font | Layout is adaptive/scrollable in code; these form factors have not been manually verified. |
 | Persian RTL and English LTR | Locale resources and UI tests exist; manual visual/accessibility review remains outstanding until the emulator evidence is inspected. |
 | TalkBack, contrast/accessibility audit | Not manually verified. |
-| Release signing | Not configured; no keystore is present. |
+| Release signing | Workflow is configured to require a persistent secret keystore; secret availability is unknown to this integration and no signed release has been verified yet. |
 
 ## Build outputs
 
-- Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (uploaded by CI as `multiplywise-debug-apk` after a successful build).
+- Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (uploaded by CI as `zarbiqo-debug-apk` after a successful build).
 - JVM unit-test report: `app/build/reports/tests/testDebugUnitTest/`.
 - Connected Android-test report: `app/build/reports/androidTests/connected/`.
-- Real emulator screenshots: generated in app-private test output and retrieved by CI using the debuggable test package, then uploaded as `multiplywise-emulator-evidence`; once retrieved, committed samples are under `docs/screenshots/`.
+- Real emulator screenshots: generated in the target debug app's private cache, retrieved by CI with `run-as com.zarbiqo.app.debug`, and uploaded as `zarbiqo-emulator-evidence`. They are CI evidence, not committed screenshots.
 
-See [Testing](testing.md) for commands and evidence policy. At the time of this document's first commit, no CI result had yet been observed; update the table with the exact run before calling the build verified.
+See [Testing](testing.md) for commands and evidence policy. The last recorded successful CI run predates the Zarbiqo rebrand; the rebranded commit still requires a fresh green run before it is called verified.

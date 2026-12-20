@@ -4,18 +4,57 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").orNull
+
+val validateReleaseSigning by tasks.registering {
+    doLast {
+        val required = mapOf(
+            "ANDROID_KEYSTORE_PATH" to releaseKeystorePath,
+            "ANDROID_KEYSTORE_PASSWORD" to releaseKeystorePassword,
+            "ANDROID_KEY_ALIAS" to releaseKeyAlias,
+            "ANDROID_KEY_PASSWORD" to releaseKeyPassword,
+        )
+        val missing = required.filterValues { it.isNullOrBlank() }.keys
+        if (missing.isNotEmpty()) {
+            throw GradleException("Release signing is not configured; missing: ${missing.joinToString()}")
+        }
+        val keystore = file(requireNotNull(releaseKeystorePath))
+        if (!keystore.isFile) {
+            throw GradleException("ANDROID_KEYSTORE_PATH does not point to a readable keystore file")
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease") {
+        dependsOn(validateReleaseSigning)
+    }
+}
+
 android {
-    namespace = "com.multiplywise.app"
+    namespace = "com.zarbiqo.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.multiplywise.app"
-        testApplicationId = "com.multiplywise.app.test"
+        applicationId = "com.zarbiqo.app"
+        testApplicationId = "com.zarbiqo.app.test"
         minSdk = 21
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystorePath?.let { file(it) }
+            storePassword = releaseKeystorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
     }
 
     buildFeatures {
@@ -37,6 +76,7 @@ android {
             versionNameSuffix = "-debug"
         }
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
