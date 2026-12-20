@@ -54,6 +54,7 @@ jobs:
           retention-days: 14
 
   instrumented-tests:
+    needs: build-and-unit-test
     name: Emulator UI, persistence, and screenshots (API 35)
     runs-on: ubuntu-latest
     timeout-minutes: 50

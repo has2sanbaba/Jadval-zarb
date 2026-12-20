@@ -164,10 +164,10 @@ internal class LearningViewModel(
             )
             return
         }
-        gradeAnswer(answer = answer)
+        gradeAnswer(numberAnswer = answer)
     }
 
-    fun submitChoiceAnswer(answer: Int) = gradeAnswer(answer = answer)
+    fun submitChoiceAnswer(answer: Int) = gradeAnswer(numberAnswer = answer)
 
     fun submitTrueFalseAnswer(answer: Boolean) = gradeAnswer(booleanAnswer = answer)
 
