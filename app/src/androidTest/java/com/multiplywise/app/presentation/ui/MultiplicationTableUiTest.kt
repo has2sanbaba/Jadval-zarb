@@ -53,8 +53,9 @@ class MultiplicationTableUiTest {
     fun persianTableExposesTranslatedCellDescriptionsInRtlLayout() {
         composeRule.setContent {
             val baseContext = LocalContext.current
-            val persianConfiguration = remember(baseContext) {
-                Configuration(baseContext.resources.configuration).apply {
+            val baseConfiguration = LocalConfiguration.current
+            val persianConfiguration = remember(baseConfiguration) {
+                Configuration(baseConfiguration).apply {
                     setLocale(Locale.forLanguageTag("fa"))
                     setLayoutDirection(Locale.forLanguageTag("fa"))
                 }
