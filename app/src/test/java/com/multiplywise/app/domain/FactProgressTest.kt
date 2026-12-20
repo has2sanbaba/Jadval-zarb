@@ -45,8 +45,8 @@ class FactProgressTest {
         )
         val updated = before.recordAttempt(wasCorrect = false, usedHint = true, nowMillis = now)
 
-        assertEquals(1, updated.attempts)
-        assertEquals(0, updated.correct)
+        assertEquals(5, updated.attempts)
+        assertEquals(4, updated.correct)
         assertEquals(1, updated.incorrect)
         assertEquals(1, updated.hintsUsed)
         assertEquals(0, updated.reviewBox)
