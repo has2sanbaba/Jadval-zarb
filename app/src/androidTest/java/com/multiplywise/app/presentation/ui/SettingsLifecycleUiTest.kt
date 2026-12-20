@@ -1,6 +1,5 @@
 package com.multiplywise.app.presentation.ui
 
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -17,7 +16,13 @@ class SettingsLifecycleUiTest {
     @Test
     fun selectedThemeAndLanguageRemainVisibleAfterActivityRecreation() {
         val welcome = composeRule.onNodeWithTag("welcome_begin")
-        if (welcome.fetchSemanticsNodes().isNotEmpty()) welcome.performClick()
+        val welcomeIsVisible = try {
+            welcome.assertExists()
+            true
+        } catch (_: AssertionError) {
+            false
+        }
+        if (welcomeIsVisible) welcome.performClick()
 
         composeRule.onNodeWithTag("settings_button").performClick()
         composeRule.onNodeWithTag("settings_theme_dark").performClick()

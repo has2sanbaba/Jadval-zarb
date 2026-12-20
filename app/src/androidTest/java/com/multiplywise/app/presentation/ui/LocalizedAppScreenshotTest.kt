@@ -19,7 +19,13 @@ class LocalizedAppScreenshotTest {
     @Test
     fun captureEnglishAndPersianHomeScreens() {
         val welcome = composeRule.onNodeWithTag("welcome_begin")
-        if (welcome.fetchSemanticsNodes().isNotEmpty()) welcome.performClick()
+        val welcomeIsVisible = try {
+            welcome.assertExists()
+            true
+        } catch (_: AssertionError) {
+            false
+        }
+        if (welcomeIsVisible) welcome.performClick()
 
         composeRule.onNodeWithTag("settings_button").performClick()
         composeRule.onNodeWithTag("settings_language_en").performClick()
