@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-log_file="${RUNNER_TEMP:-/tmp}/gradle-instrumented-tests.log"
+diagnostics_dir="artifacts/diagnostics"
+mkdir -p "$diagnostics_dir"
+log_file="${diagnostics_dir}/gradle-instrumented-tests.log"
 if ./gradlew --no-daemon :app:connectedDebugAndroidTest --console=plain >"${log_file}" 2>&1; then
   cat "${log_file}"
 else

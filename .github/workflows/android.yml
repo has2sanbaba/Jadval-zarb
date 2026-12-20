@@ -103,12 +103,17 @@ jobs:
             df -hP / | tail -n 1 | sed 's/^/::notice title=Emulator runner disk::/'
             if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then echo '::notice title=Emulator runner KVM::available'; else echo '::warning title=Emulator runner KVM::unavailable'; fi
           script: bash scripts/ci-instrumented-tests.sh
+      - name: Capture API 35 emulator diagnostics
+        if: always()
+        shell: bash
+        run: bash scripts/capture-emulator-diagnostics.sh
       - name: Upload emulator screenshots and test reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: zarbiqo-emulator-evidence
           path: |
+            artifacts/diagnostics/
             artifacts/screenshots/
             app/build/reports/androidTests/connected/
           if-no-files-found: warn
