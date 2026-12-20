@@ -522,6 +522,7 @@ private fun NumberLineDiagram(groups: Int, jumpSize: Int, state: AppUiState) {
         formatNumber(state, jumpSize),
         formatNumber(state, total),
     )
+    val color = MaterialTheme.colorScheme.primary
     Column(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
             contentDescription = label
@@ -533,7 +534,6 @@ private fun NumberLineDiagram(groups: Int, jumpSize: Int, state: AppUiState) {
             val right = size.width - 12.dp.toPx()
             val baseline = size.height * 0.72f
             val tickStep = (right - left) / groups.coerceAtLeast(1)
-            val color = MaterialTheme.colorScheme.primary
             drawLine(color, Offset(left, baseline), Offset(right, baseline), strokeWidth = 3.dp.toPx())
             for (index in 0..groups) {
                 val x = left + tickStep * index
