@@ -29,7 +29,22 @@ jobs:
         with:
           packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
       - name: Run unit tests, lint, and debug build
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        shell: bash
+        run: |
+          log_file="${RUNNER_TEMP}/gradle-build.log"
+          if ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain >"${log_file}" 2>&1; then
+            cat "${log_file}"
+          else
+            status=$?
+            tail -n 100 "${log_file}"
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              line="${line//$'\n'/'%0A'}"
+              printf '::error title=Gradle build output::%s\n' "${line}"
+            done < <(tail -n 35 "${log_file}")
+            exit "${status}"
+          fi
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
@@ -60,13 +75,27 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: google_atd
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            log_file="${RUNNER_TEMP}/gradle-instrumented-tests.log"
+            if ./gradlew --no-daemon :app:connectedDebugAndroidTest --console=plain >"${log_file}" 2>&1; then
+              cat "${log_file}"
+            else
+              status=$?
+              tail -n 100 "${log_file}"
+              while IFS= read -r line; do
+                line="${line//'%'/'%25'}"
+                line="${line//$'\r'/'%0D'}"
+                line="${line//$'\n'/'%0A'}"
+                printf '::error title=Instrumented test output::%s\n' "${line}"
+              done < <(tail -n 35 "${log_file}")
+              exit "${status}"
+            fi
             mkdir -p artifacts/screenshots
             adb exec-out run-as com.multiplywise.app.test cat files/multiplywise-screenshots/home-en.png > artifacts/screenshots/home-en.png
             adb exec-out run-as com.multiplywise.app.test cat files/multiplywise-screenshots/home-fa.png > artifacts/screenshots/home-fa.png
