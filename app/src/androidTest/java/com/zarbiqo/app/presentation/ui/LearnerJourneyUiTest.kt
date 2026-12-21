@@ -1,5 +1,6 @@
 package com.zarbiqo.app.presentation.ui
 
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -82,6 +83,7 @@ class LearnerJourneyUiTest {
         composeRule.onNodeWithTag("practice_answer").performScrollTo().performTextInput(question.fact.product.toString())
         composeRule.onNodeWithTag("practice_answer").performImeAction()
 
+        composeRule.onNodeWithTag("practice_answer").assertIsNotFocused()
         composeRule.onNodeWithTag("practice_feedback_correct").assertExists()
         composeRule.onNodeWithTag("practice_next").assertExists()
     }
