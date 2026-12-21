@@ -25,7 +25,7 @@ Official signed Android releases will be published on the [GitHub Releases page]
 After downloading the APK and `SHA256SUMS.txt`, verify the APK checksum from the directory containing both files:
 
 ```sh
-grep ' Zarbiqo-v1.0.0.apk$' SHA256SUMS.txt | sha256sum --check -
+grep ' Zarbiqo-v1.0.1.apk$' SHA256SUMS.txt | sha256sum --check -
 ```
 
 For a later version, use that release's exact APK filename. Release notes, checksums, and build metadata accompany each published version.

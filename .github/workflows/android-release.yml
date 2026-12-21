@@ -8,7 +8,7 @@ on:
       tag:
         description: Annotated release tag to create or safely resume from main
         required: true
-        default: v1.0.0
+        default: v1.0.1
         type: string
 
 permissions:

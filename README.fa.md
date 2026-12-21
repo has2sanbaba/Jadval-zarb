@@ -25,7 +25,7 @@
 پس از دریافت APK و فایل `SHA256SUMS.txt`، در همان پوشه این فرمان را اجرا کن تا checksum APK بررسی شود:
 
 ```sh
-grep ' Zarbiqo-v1.0.0.apk$' SHA256SUMS.txt | sha256sum --check -
+grep ' Zarbiqo-v1.0.1.apk$' SHA256SUMS.txt | sha256sum --check -
 ```
 
 برای نسخه‌های بعدی، نام دقیق APK همان انتشار را به‌کار ببر. یادداشت‌های انتشار، checksumها و اطلاعات ساخت کنار هر نسخه قرار می‌گیرند.
