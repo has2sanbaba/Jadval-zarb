@@ -251,7 +251,7 @@
     <string name="privacy_title">حریم خصوصی از آغاز</string>
     <string name="privacy_body">به حساب کاربری نیازی نیست. درس‌ها و پیشرفت در فضای خصوصی برنامه روی همین دستگاه ذخیره می‌شوند. برنامه مجوز شبکه نمی‌خواهد و تبلیغات یا ابزار تحلیل‌گر ندارد. سابقهٔ یادگیری به سرور فرستاده نمی‌شود. می‌توانی آن را از تنظیمات پاک کنی.</string>
     <string name="privacy_storage">دادهٔ محلی شامل زبان و تنظیمات نمایش، شمار پاسخ‌های هر واقعیت، استفاده از راهنمایی، زمان مرور و شواهد یادگیری است.</string>
-    <string name="about_version">نسخهٔ ۱٫۰٫۰</string>
+    <string name="about_version">نسخهٔ ۱٫۰٫۱</string>
 
     <string name="state_new">تازه</string>
     <string name="state_learning">در حال یادگیری</string>
