@@ -1,6 +1,5 @@
 package com.zarbiqo.app.presentation.ui
 
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -16,6 +15,7 @@ import com.zarbiqo.app.MainActivity
 import com.zarbiqo.app.presentation.LearningViewModel
 import com.zarbiqo.app.domain.QuestionFormat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,7 +84,7 @@ class LearnerJourneyUiTest {
         composeRule.onNodeWithTag("practice_answer").performImeAction()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("practice_answer").assertDoesNotExist()
+        assertFalse("The answer field should leave composition after a correct submission", nodeExists("practice_answer"))
         composeRule.onNodeWithTag("practice_feedback_correct").assertExists()
         composeRule.onNodeWithTag("practice_next").assertExists()
     }
