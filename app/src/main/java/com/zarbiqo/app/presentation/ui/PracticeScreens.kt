@@ -256,7 +256,7 @@ private fun PracticeSessionScreen(
     val question = session.question
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val submitTextAnswer = {
+    val submitTextAnswer: () -> Unit = {
         viewModel.submitTextAnswer()
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
