@@ -4,9 +4,12 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import com.zarbiqo.app.MainActivity
+import com.zarbiqo.app.presentation.LearningViewModel
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -18,7 +21,7 @@ class LocalizedAppScreenshotTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun captureEnglishAndPersianHomeScreens() {
+    fun captureEnglishAndPersianLearningAndMemoryScreens() {
         val welcome = composeRule.onNodeWithTag("welcome_begin")
         val welcomeIsVisible = try {
             welcome.assertExists()
@@ -26,25 +29,61 @@ class LocalizedAppScreenshotTest {
         } catch (_: AssertionError) {
             false
         }
-        if (welcomeIsVisible) welcome.performClick()
+        if (welcomeIsVisible) welcome.performScrollTo().performClick()
 
         composeRule.onNodeWithTag("settings_button").performClick()
         composeRule.onNodeWithTag("settings_language_en").performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_theme_light").performScrollTo().performClick()
         returnToHomeIfOnSettings()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Play. Practice. Master.").assertExists()
         composeRule.onNodeWithText("Zarbiqo").assertExists()
         capture("home-en.png")
+        captureThemeScreens("en")
+        captureLearningScreens("en")
 
         composeRule.onNodeWithTag("settings_button").performClick()
         composeRule.onNodeWithTag("settings_language_fa").performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_theme_light").performScrollTo().performClick()
         returnToHomeIfOnSettings()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("بازی کن، تمرین کن، مسلط شو.").assertExists()
         composeRule.onNodeWithText("زربی‌کو").assertExists()
         capture("home-fa.png")
+        captureThemeScreens("fa")
+        captureLearningScreens("fa")
+    }
+
+    private fun captureThemeScreens(language: String) {
+        composeRule.onNodeWithTag("settings_button").performClick()
+        composeRule.onNodeWithTag("settings_theme_dark").performScrollTo().performClick()
+        capture("settings-dark-$language.png")
+        composeRule.onNodeWithTag("settings_theme_system").performScrollTo().performClick()
+        capture("settings-system-$language.png")
+        composeRule.onNodeWithTag("settings_theme_light").performScrollTo().performClick()
+        composeRule.onNodeWithTag("back_button").performClick()
+    }
+
+    private fun captureLearningScreens(language: String) {
+        val viewModel = ViewModelProvider(composeRule.activity)[LearningViewModel::class.java]
+        composeRule.onNodeWithTag("home_memory_button").performScrollTo().performClick()
+        val game = requireNotNull(viewModel.state.value.memoryGame)
+        val equation = game.cards.first { it.showsEquation }
+        val product = game.cards.first { !it.showsEquation && it.fact.key == equation.fact.key }
+        composeRule.onNodeWithTag("memory_card_${equation.id}").performScrollTo().performClick()
+        composeRule.onNodeWithTag("memory_card_${product.id}").performScrollTo().performClick()
+        capture("memory-$language.png")
+        composeRule.onNodeWithTag("back_button").performClick()
+
+        composeRule.onNodeWithTag("nav_learn").performClick()
+        composeRule.onNodeWithTag("lesson_start_0").performScrollTo().performClick()
+        capture("lesson-concept-$language.png")
+        repeat(3) { composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick() }
+        capture("lesson-array-$language.png")
+        composeRule.onNodeWithTag("back_button").performClick()
+        composeRule.onNodeWithTag("nav_home").performClick()
     }
 
     private fun returnToHomeIfOnSettings() {

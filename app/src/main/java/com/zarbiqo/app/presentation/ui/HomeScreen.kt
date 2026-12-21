@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,8 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -125,7 +122,7 @@ internal fun HomeScreen(
         }
 
         Text(stringResource(R.string.home_explore), style = MaterialTheme.typography.titleLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ZarbiqoTokens.controlSpacing), modifier = Modifier.fillMaxWidth()) {
             QuickActionCard(
                 title = stringResource(R.string.home_explore_table),
                 symbol = "▦",
@@ -139,7 +136,7 @@ internal fun HomeScreen(
                 modifier = Modifier.weight(1f).testTag("home_practice_button"),
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(ZarbiqoTokens.controlSpacing), modifier = Modifier.fillMaxWidth()) {
             QuickActionCard(
                 title = stringResource(R.string.home_flashcards),
                 symbol = "▤",
@@ -175,15 +172,15 @@ private fun QuickActionCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .sizeIn(minHeight = 112.dp)
+            .sizeIn(minHeight = ZarbiqoTokens.quickActionMinHeight)
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        shape = ZarbiqoTokens.cardShape(LocalFriendlyPresentation.current),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(ZarbiqoTokens.compactCardPadding),
+            verticalArrangement = Arrangement.spacedBy(ZarbiqoTokens.cardSpacing),
         ) {
             Text(symbol, fontSize = 25.sp, color = MaterialTheme.colorScheme.primary)
             Text(title, style = MaterialTheme.typography.titleMedium)

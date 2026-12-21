@@ -5,12 +5,14 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.core.view.WindowCompat
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,10 +32,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -125,12 +128,10 @@ private fun AppTopBar(state: AppUiState, viewModel: LearningViewModel) {
         },
         navigationIcon = {
             if (isTopTab) {
-                Text(
-                    text = "×",
-                    modifier = Modifier.padding(start = 16.dp, end = 12.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
+                Image(
+                    painter = painterResource(R.drawable.zarbiqo_mark),
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 16.dp, end = 12.dp).size(32.dp),
                 )
             } else {
                 val backLabel = stringResource(R.string.action_back)
@@ -167,15 +168,20 @@ private fun BottomNavigationBar(
     state: AppUiState,
     onSelect: (Destination) -> Unit,
 ) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+    NavigationBar(
+        modifier = Modifier.testTag("bottom_navigation"),
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
         NAV_ITEMS.forEach { item ->
             val label = stringResource(item.label)
             NavigationBarItem(
                 selected = state.destination == item.destination,
                 onClick = { onSelect(item.destination) },
-                icon = { Text(item.symbol, fontSize = 20.sp) },
+                icon = {
+                    Text(item.symbol, modifier = Modifier.clearAndSetSemantics { }, fontSize = 20.sp)
+                },
                 label = { Text(label) },
-                modifier = Modifier.testTag("nav_${item.destination.name.lowercase()}"),
+                modifier = Modifier.testTag(item.testTag),
             )
         }
     }
@@ -186,16 +192,21 @@ private fun SideNavigationRail(
     state: AppUiState,
     onSelect: (Destination) -> Unit,
 ) {
-    NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+    NavigationRail(
+        modifier = Modifier.testTag("side_navigation"),
+        containerColor = MaterialTheme.colorScheme.surface,
+    ) {
         NAV_ITEMS.forEach { item ->
             val label = stringResource(item.label)
             NavigationRailItem(
                 selected = tabFor(state.destination) == item.destination,
                 onClick = { onSelect(item.destination) },
-                icon = { Text(item.symbol, fontSize = 21.sp) },
+                icon = {
+                    Text(item.symbol, modifier = Modifier.clearAndSetSemantics { }, fontSize = 21.sp)
+                },
                 label = { Text(label) },
                 alwaysShowLabel = true,
-                modifier = Modifier.testTag("nav_${item.destination.name.lowercase()}"),
+                modifier = Modifier.testTag(item.testTag),
             )
         }
     }
@@ -316,14 +327,19 @@ private fun routeTitle(destination: Destination): Int = when (destination) {
     Destination.ABOUT -> R.string.topbar_title_about
 }
 
-private data class NavItem(val destination: Destination, val label: Int, val symbol: String)
+private data class NavItem(
+    val destination: Destination,
+    val label: Int,
+    val symbol: String,
+    val testTag: String,
+)
 
 private val NAV_ITEMS = listOf(
-    NavItem(Destination.HOME, R.string.nav_home, "⌂"),
-    NavItem(Destination.LEARNING_PATH, R.string.nav_learn, "◎"),
-    NavItem(Destination.TABLE, R.string.nav_table, "▦"),
-    NavItem(Destination.PRACTICE, R.string.nav_practice, "×"),
-    NavItem(Destination.PROGRESS, R.string.nav_progress, "↗"),
+    NavItem(Destination.HOME, R.string.nav_home, "⌂", "nav_home"),
+    NavItem(Destination.LEARNING_PATH, R.string.nav_learn, "◎", "nav_learn"),
+    NavItem(Destination.TABLE, R.string.nav_table, "▦", "nav_table"),
+    NavItem(Destination.PRACTICE, R.string.nav_practice, "×", "nav_practice"),
+    NavItem(Destination.PROGRESS, R.string.nav_progress, "↗", "nav_progress"),
 )
 
 private val MAIN_TABS = setOf(
