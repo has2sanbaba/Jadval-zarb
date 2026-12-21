@@ -82,6 +82,7 @@ class LearnerJourneyUiTest {
         assertEquals(QuestionFormat.DIRECT_ANSWER, question.format)
         composeRule.onNodeWithTag("practice_answer").performScrollTo().performTextInput(question.fact.product.toString())
         composeRule.onNodeWithTag("practice_answer").performImeAction()
+        composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("practice_answer").assertIsNotFocused()
         composeRule.onNodeWithTag("practice_feedback_correct").assertExists()

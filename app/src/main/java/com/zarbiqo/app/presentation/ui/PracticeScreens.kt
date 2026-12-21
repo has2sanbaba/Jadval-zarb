@@ -258,8 +258,8 @@ private fun PracticeSessionScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val submitTextAnswer = {
         viewModel.submitTextAnswer()
+        focusManager.clearFocus(force = true)
         keyboardController?.hide()
-        focusManager.clearFocus()
     }
     val isDiagnostic = session.diagnostic || state.destination == Destination.DIAGNOSTIC
     val header = if (isDiagnostic) R.string.diagnostic_title else R.string.practice_title
