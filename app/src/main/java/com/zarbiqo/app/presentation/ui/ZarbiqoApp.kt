@@ -181,7 +181,7 @@ private fun BottomNavigationBar(
                     Text(item.symbol, modifier = Modifier.clearAndSetSemantics { }, fontSize = 20.sp)
                 },
                 label = { Text(label) },
-                modifier = Modifier.testTag("nav_${item.destination.name.lowercase()}"),
+                modifier = Modifier.testTag(item.testTag),
             )
         }
     }
@@ -206,7 +206,7 @@ private fun SideNavigationRail(
                 },
                 label = { Text(label) },
                 alwaysShowLabel = true,
-                modifier = Modifier.testTag("nav_${item.destination.name.lowercase()}"),
+                modifier = Modifier.testTag(item.testTag),
             )
         }
     }
@@ -327,14 +327,19 @@ private fun routeTitle(destination: Destination): Int = when (destination) {
     Destination.ABOUT -> R.string.topbar_title_about
 }
 
-private data class NavItem(val destination: Destination, val label: Int, val symbol: String)
+private data class NavItem(
+    val destination: Destination,
+    val label: Int,
+    val symbol: String,
+    val testTag: String,
+)
 
 private val NAV_ITEMS = listOf(
-    NavItem(Destination.HOME, R.string.nav_home, "⌂"),
-    NavItem(Destination.LEARNING_PATH, R.string.nav_learn, "◎"),
-    NavItem(Destination.TABLE, R.string.nav_table, "▦"),
-    NavItem(Destination.PRACTICE, R.string.nav_practice, "×"),
-    NavItem(Destination.PROGRESS, R.string.nav_progress, "↗"),
+    NavItem(Destination.HOME, R.string.nav_home, "⌂", "nav_home"),
+    NavItem(Destination.LEARNING_PATH, R.string.nav_learn, "◎", "nav_learn"),
+    NavItem(Destination.TABLE, R.string.nav_table, "▦", "nav_table"),
+    NavItem(Destination.PRACTICE, R.string.nav_practice, "×", "nav_practice"),
+    NavItem(Destination.PROGRESS, R.string.nav_progress, "↗", "nav_progress"),
 )
 
 private val MAIN_TABS = setOf(
