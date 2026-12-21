@@ -58,9 +58,13 @@ jobs:
   instrumented-tests:
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     needs: build-and-unit-test
-    name: Emulator UI, persistence, and screenshots (API 35)
+    name: Emulator UI, persistence, and screenshots (API 35 · ${{ matrix.profile }})
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [small_phone, pixel_2, pixel_2_xl, pixel_tablet]
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -92,7 +96,7 @@ jobs:
           api-level: 35
           target: google_atd
           arch: x86_64
-          profile: pixel_2
+          profile: ${{ matrix.profile }}
           emulator-boot-timeout: 900
           disk-size: 4G
           ram-size: 2048M
@@ -111,7 +115,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: zarbiqo-emulator-evidence
+          name: zarbiqo-emulator-evidence-${{ matrix.profile }}
           path: |
             artifacts/diagnostics/
             artifacts/screenshots/

@@ -3,17 +3,17 @@ package com.zarbiqo.app.presentation.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,11 +24,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -194,7 +197,7 @@ private fun QuickPracticeCard(
     Card(
         onClick = onClick,
         modifier = modifier.sizeIn(minHeight = 150.dp),
-        shape = MaterialTheme.shapes.large,
+        shape = ZarbiqoTokens.cardShape(LocalFriendlyPresentation.current),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
     ) {
@@ -251,6 +254,13 @@ private fun PracticeSessionScreen(
     modifier: Modifier,
 ) {
     val question = session.question
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val submitTextAnswer = {
+        viewModel.submitTextAnswer()
+        keyboardController?.hide()
+        focusManager.clearFocus()
+    }
     val isDiagnostic = session.diagnostic || state.destination == Destination.DIAGNOSTIC
     val header = if (isDiagnostic) R.string.diagnostic_title else R.string.practice_title
     val progressLabel = stringResource(
@@ -331,11 +341,11 @@ private fun PracticeSessionScreen(
                             singleLine = true,
                             enabled = session.feedback != AnswerFeedback.CORRECT,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { viewModel.submitTextAnswer() }),
+                            keyboardActions = KeyboardActions(onDone = { submitTextAnswer() }),
                         )
                         PrimaryAction(
                             label = stringResource(R.string.action_done),
-                            onClick = viewModel::submitTextAnswer,
+                            onClick = submitTextAnswer,
                             enabled = session.feedback != AnswerFeedback.CORRECT,
                             modifier = Modifier.testTag("practice_submit"),
                         )
@@ -427,14 +437,46 @@ private fun PracticeSessionScreen(
                     "${formatNumber(state, if (session.totalQuestions == 0) 0 else session.correctCount * 100 / session.totalQuestions)}%",
                     stringResource(R.string.progress_accuracy),
                 )
+            }
+            if (isDiagnostic) {
+                val recommendedLevel = session.recommendedLessonLevel ?: 0
+                val levelTitle = stringResource(diagnosticLevelTitle(recommendedLevel))
+                LearningCard {
+                    Text(
+                        stringResource(R.string.diagnostic_recommendation_title),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    Text(
+                        stringResource(R.string.diagnostic_recommendation_body, levelTitle),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    PrimaryAction(
+                        label = stringResource(R.string.diagnostic_try_recommended_lesson),
+                        onClick = { viewModel.openLesson(recommendedLevel) },
+                        modifier = Modifier.testTag("diagnostic_recommended_lesson"),
+                    )
+                }
+                SecondaryAction(
+                    label = stringResource(R.string.diagnostic_explore_all_levels),
+                    onClick = viewModel::openLearningPath,
+                    modifier = Modifier.testTag("diagnostic_all_levels"),
+                )
+                SecondaryAction(
+                    label = stringResource(R.string.diagnostic_retake),
+                    onClick = viewModel::startDiagnostic,
+                    modifier = Modifier.testTag("diagnostic_retake"),
+                )
+            } else {
                 PrimaryAction(
                     label = stringResource(R.string.action_play_again),
-                    onClick = if (isDiagnostic) viewModel::startDiagnostic else viewModel::startPractice,
+                    onClick = viewModel::startPractice,
                     modifier = Modifier.testTag("practice_complete_action"),
                 )
                 SecondaryAction(
                     label = stringResource(R.string.action_done),
                     onClick = viewModel::openLearningPath,
+                    modifier = Modifier.testTag("practice_complete_done"),
                 )
             }
         }
@@ -619,19 +661,33 @@ internal fun MemoryGameScreen(
                     stringResource(R.string.memory_pairs, formatNumber(state, game.matchedPairs), formatNumber(state, game.cards.size / 2)),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                game.cards.chunked(4).forEach { rowCards ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        rowCards.forEach { card ->
-                            MemoryCardButton(
-                                state = state,
-                                cardId = card.id,
-                                fact = card.fact,
-                                showsEquation = card.showsEquation,
-                                faceUp = card.faceUp || card.matched,
-                                matched = card.matched,
-                                onClick = { onSelectCard(card.id) },
-                                modifier = Modifier.weight(1f),
-                            )
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val columns = (
+                        (maxWidth + ZarbiqoTokens.memoryGridSpacing) /
+                            (ZarbiqoTokens.memoryCardMinWidth + ZarbiqoTokens.memoryGridSpacing)
+                        ).toInt().coerceIn(1, ZarbiqoTokens.memoryGridMaxColumns)
+                    Column(verticalArrangement = Arrangement.spacedBy(ZarbiqoTokens.memoryGridSpacing)) {
+                        game.cards.chunked(columns).forEach { rowCards ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(ZarbiqoTokens.memoryGridSpacing),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                rowCards.forEach { card ->
+                                    MemoryCardButton(
+                                        state = state,
+                                        cardId = card.id,
+                                        fact = card.fact,
+                                        showsEquation = card.showsEquation,
+                                        faceUp = card.faceUp || card.matched,
+                                        matched = card.matched,
+                                        onClick = { onSelectCard(card.id) },
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                repeat(columns - rowCards.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
@@ -691,32 +747,43 @@ private fun MemoryCardButton(
     Card(
         onClick = onClick,
         modifier = modifier
-            .sizeIn(minHeight = 88.dp)
+            .sizeIn(minHeight = ZarbiqoTokens.memoryCardMinHeight)
             .testTag("memory_card_$cardId")
             .semantics { contentDescription = label },
         enabled = !matched,
-        shape = MaterialTheme.shapes.large,
+        shape = ZarbiqoTokens.cardShape(LocalFriendlyPresentation.current),
         colors = CardDefaults.cardColors(
             containerColor = if (faceUp) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
     ) {
         androidx.compose.foundation.layout.Box(
-            modifier = Modifier.fillMaxWidth().height(88.dp).padding(8.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = ZarbiqoTokens.memoryCardMinHeight).padding(8.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
             Text(
                 text = when {
                     !faceUp -> "?"
-                    showsEquation -> equationText(state, fact).removeSurrounding("\u2066", "\u2069")
+                    showsEquation -> equationText(state, fact, result = null).removeSurrounding("\u2066", "\u2069")
                     else -> formatNumber(state, fact.product)
                 },
-                style = MaterialTheme.typography.titleMedium,
+                style = when {
+                    !faceUp -> MaterialTheme.typography.titleLarge
+                    showsEquation -> MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Ltr)
+                    else -> MaterialTheme.typography.headlineSmall
+                },
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (faceUp) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+private fun diagnosticLevelTitle(level: Int): Int = when (level.coerceIn(0, 2)) {
+    0 -> R.string.level_0_title
+    1 -> R.string.level_1_title
+    else -> R.string.level_2_title
 }
 
 private fun formatLabel(format: QuestionFormat): Int = when (format) {

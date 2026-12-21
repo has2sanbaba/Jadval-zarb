@@ -44,6 +44,7 @@ internal data class PracticeSession(
     val seenFactKeys: Set<String> = emptySet(),
     val completed: Boolean = false,
     val diagnostic: Boolean = false,
+    val recommendedLessonLevel: Int? = null,
 )
 
 internal data class FlashcardState(
@@ -97,4 +98,11 @@ internal data class AppUiState(
             selectedGroups = (0..snapshot.preferences.maxFactor).toSet(),
         )
     }
+}
+
+/** A low-stakes starting suggestion for the five-question check; it never restricts access. */
+internal fun diagnosticSuggestedLessonLevel(correctCount: Int): Int = when (correctCount.coerceIn(0, 5)) {
+    in 0..1 -> 0
+    in 2..3 -> 1
+    else -> 2
 }

@@ -19,5 +19,13 @@ else
 fi
 
 mkdir -p artifacts/screenshots
-adb exec-out run-as com.zarbiqo.app.debug cat cache/home-en.png > artifacts/screenshots/home-en.png
-adb exec-out run-as com.zarbiqo.app.debug cat cache/home-fa.png > artifacts/screenshots/home-fa.png
+for screenshot in \
+  home-en.png home-fa.png \
+  settings-dark-en.png settings-system-en.png \
+  settings-dark-fa.png settings-system-fa.png \
+  memory-en.png memory-fa.png \
+  lesson-concept-en.png lesson-array-en.png \
+  lesson-concept-fa.png lesson-array-fa.png; do
+  adb exec-out run-as com.zarbiqo.app.debug cat "cache/${screenshot}" > "artifacts/screenshots/${screenshot}"
+  test -s "artifacts/screenshots/${screenshot}"
+done

@@ -2,10 +2,9 @@ package com.zarbiqo.app.presentation.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -45,15 +42,20 @@ internal fun PageContent(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val horizontalPadding = if (maxWidth >= 600.dp) {
+            ZarbiqoTokens.pageHorizontalWide
+        } else {
+            ZarbiqoTokens.pageHorizontal
+        }
         Column(
             modifier = Modifier
                 .widthIn(max = 920.dp)
                 .fillMaxWidth()
                 .align(Alignment.TopCenter)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = horizontalPadding, vertical = ZarbiqoTokens.pageVertical),
+            verticalArrangement = Arrangement.spacedBy(ZarbiqoTokens.pageSpacing),
             content = content,
         )
     }
@@ -81,14 +83,14 @@ internal fun LearningCard(
     val friendly = LocalFriendlyPresentation.current
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(if (friendly) 26.dp else 16.dp),
+        shape = ZarbiqoTokens.cardShape(friendly),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)),
         elevation = CardDefaults.cardElevation(defaultElevation = if (friendly) 2.dp else 0.dp),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(ZarbiqoTokens.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(ZarbiqoTokens.cardSpacing),
             content = content,
         )
     }
@@ -103,9 +105,9 @@ internal fun PrimaryAction(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 52.dp),
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = ZarbiqoTokens.primaryActionHeight),
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
+        shape = ZarbiqoTokens.controlShape,
         colors = ButtonDefaults.buttonColors(),
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
@@ -121,9 +123,9 @@ internal fun SecondaryAction(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().sizeIn(minHeight = 50.dp),
+        modifier = modifier.fillMaxWidth().sizeIn(minHeight = ZarbiqoTokens.secondaryActionHeight),
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
+        shape = ZarbiqoTokens.controlShape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)

@@ -22,9 +22,11 @@ Run with:
 ### Instrumented Android tests (`app/src/androidTest/`)
 
 - Compose tests tap a multiplication-table cell, verify its canonical fact, and inspect Persian cell semantics in an RTL composition.
-- An Activity/Compose test changes theme and language, recreates the Activity, and checks the selected preferences remain visible.
+- Memory-game Compose tests verify that equation faces hide the product, compact 320 dp layouts use two readable columns, 720 dp layouts use four columns, and tall text can increase card height.
+- Activity/Compose journey tests traverse the four-step lesson into ten mixed-format questions and saved progress; exercise IME submission, system Back, the delete-confirmation cancel/confirm paths, the diagnostic recommendation, ten-card flashcard recall, mismatch recovery, and completion of all memory pairs.
+- An Activity/Compose test changes system/light/dark theme and language, recreates the Activity, and checks the selected preferences remain visible.
 - A repository test uses Android `SharedPreferences` to verify preference/fact persistence, commutative fact-key behavior, and that deleting learning records keeps display preferences.
-- A screenshot test uses UiAutomator against the running debug app on an emulator. It selects English and Persian, returns to Home, and writes actual device screenshots to app-private test output, which CI reads from the debug app sandbox. It does not draw a mockup or synthesize screenshots.
+- A screenshot test uses UiAutomator against the running debug app on an emulator. It captures genuine Home, dark/system Settings, concept/array lesson, and matched-memory screens in English and Persian into app-private test output, which CI reads from the debug app sandbox. It does not draw a mockup or synthesize screenshots.
 
 Run on an attached device/emulator with:
 
@@ -38,10 +40,10 @@ Run on an attached device/emulator with:
 
 1. build the debug app with JDK 17 and Android SDK 36;
 2. run JVM tests and Android lint;
-3. launch a Google APIs x86_64 emulator on API 35 and run connected tests;
-4. pull the test-generated English/Persian PNGs and upload emulator evidence and reports.
+3. launch Google APIs x86_64 API 35 emulators with `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet` profiles and run connected tests on each;
+4. pull the test-generated English/Persian PNGs and upload profile-specific emulator evidence and reports.
 
-Artifacts are named `zarbiqo-debug-apk` and `zarbiqo-emulator-evidence`. Check the run's actual conclusion and logs before reporting a pass. The workflow configuration itself is not a test result.
+Artifacts are named `zarbiqo-debug-apk` and `zarbiqo-emulator-evidence-<profile>`. Check every matrix job's actual conclusion and logs before reporting a pass. The workflow configuration itself is not a test result.
 
 ## Verification boundaries
 

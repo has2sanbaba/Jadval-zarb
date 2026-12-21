@@ -199,7 +199,15 @@ internal class LearningViewModel(
         if (session.completed) return
         if (session.questionNumber >= session.totalQuestions) {
             mutableState.value = current.copy(
-                practiceSession = session.copy(completed = true, feedback = null),
+                practiceSession = session.copy(
+                    completed = true,
+                    feedback = null,
+                    recommendedLessonLevel = if (session.diagnostic) {
+                        diagnosticSuggestedLessonLevel(session.correctCount)
+                    } else {
+                        null
+                    },
+                ),
             )
             return
         }

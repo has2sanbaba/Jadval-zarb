@@ -181,7 +181,7 @@
     <string name="memory_title">بازی جورکردن</string>
     <string name="memory_subtitle">یک واقعیت ضرب و حاصل‌ضربش را برگردان. جفت‌های درست باز می‌مانند.</string>
     <string name="memory_card_hidden">کارت پنهان است. برای دیدنش لمس کن.</string>
-    <string name="memory_equation_card">واقعیت %1$s ضربدر %2$s</string>
+    <string name="memory_equation_card">واقعیت %1$s ضربدر %2$s، حاصل‌ضرب پنهان است</string>
     <string name="memory_product_card">حاصل‌ضرب %1$s</string>
     <string name="memory_match_found">جفت درست پیدا شد؛ رابطهٔ خوبی بود.</string>
     <string name="memory_not_match">این دو کارت جفت نیستند. دوباره نگاه کن و بعد ادامه بده.</string>
@@ -194,6 +194,11 @@
     <string name="diagnostic_start">شروع سنجش</string>
     <string name="diagnostic_skip">ردشدن و شروع از ابتدا</string>
     <string name="diagnostic_skipped">هر وقت آماده بودی می‌توانی از ابتدا شروع کنی.</string>
+    <string name="diagnostic_recommendation_title">یک قدم بعدیِ پیشنهادی</string>
+    <string name="diagnostic_recommendation_body">بر پایهٔ این پنج پاسخ، می‌توانی از «%1$s» شروع کنی. این فقط راهنماست، نه نمره؛ همهٔ درس‌ها همچنان در دسترس‌اند.</string>
+    <string name="diagnostic_try_recommended_lesson">شروع این درس</string>
+    <string name="diagnostic_explore_all_levels">دیدن همهٔ سطح‌ها</string>
+    <string name="diagnostic_retake">انجام دوبارهٔ سنجش</string>
 
     <string name="progress_title">پیشرفت تو</string>
     <string name="progress_subtitle">پیشرفت برای هرکس شخصی است. دقت، راهبردهای مفید و بازگشت به تمرین همگی مهم‌اند.</string>
