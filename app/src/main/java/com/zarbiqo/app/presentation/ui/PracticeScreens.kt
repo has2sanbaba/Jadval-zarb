@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -260,6 +261,12 @@ private fun PracticeSessionScreen(
         viewModel.submitTextAnswer()
         focusManager.clearFocus(force = true)
         keyboardController?.hide()
+    }
+    LaunchedEffect(session.feedback) {
+        if (session.feedback == AnswerFeedback.CORRECT) {
+            focusManager.clearFocus(force = true)
+            keyboardController?.hide()
+        }
     }
     val isDiagnostic = session.diagnostic || state.destination == Destination.DIAGNOSTIC
     val header = if (isDiagnostic) R.string.diagnostic_title else R.string.practice_title
