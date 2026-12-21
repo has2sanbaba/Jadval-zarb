@@ -340,22 +340,22 @@ private fun PracticeSessionScreen(
                         }
                     }
                     else -> {
-                        OutlinedTextField(
-                            value = session.answerText,
-                            onValueChange = viewModel::updateAnswerText,
-                            modifier = Modifier.fillMaxWidth().testTag("practice_answer"),
-                            label = { Text(stringResource(R.string.practice_answer_placeholder)) },
-                            singleLine = true,
-                            enabled = session.feedback != AnswerFeedback.CORRECT,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { submitTextAnswer() }),
-                        )
-                        PrimaryAction(
-                            label = stringResource(R.string.action_done),
-                            onClick = submitTextAnswer,
-                            enabled = session.feedback != AnswerFeedback.CORRECT,
-                            modifier = Modifier.testTag("practice_submit"),
-                        )
+                        if (session.feedback != AnswerFeedback.CORRECT) {
+                            OutlinedTextField(
+                                value = session.answerText,
+                                onValueChange = viewModel::updateAnswerText,
+                                modifier = Modifier.fillMaxWidth().testTag("practice_answer"),
+                                label = { Text(stringResource(R.string.practice_answer_placeholder)) },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                                keyboardActions = KeyboardActions(onDone = { submitTextAnswer() }),
+                            )
+                            PrimaryAction(
+                                label = stringResource(R.string.action_done),
+                                onClick = submitTextAnswer,
+                                modifier = Modifier.testTag("practice_submit"),
+                            )
+                        }
                     }
                 }
 
