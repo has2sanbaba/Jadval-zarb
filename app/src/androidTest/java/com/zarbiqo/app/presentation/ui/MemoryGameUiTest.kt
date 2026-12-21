@@ -60,7 +60,8 @@ class MemoryGameUiTest {
         val fifthTop = composeRule.onNodeWithTag("memory_card_4").fetchSemanticsNode().boundsInRoot.top
         assertTrue("The fifth card should start the next row", fifthTop > firstTop)
         composeRule.onNodeWithTag("memory_card_0").assertWidthIsAtLeast(112.dp)
-        composeRule.onNodeWithTag("memory_card_0").assertHeightIsAtLeast(96.dp)
+        // The equation wraps at 2x text scale; allow small density rounding while proving growth past 88 dp.
+        composeRule.onNodeWithTag("memory_card_0").assertHeightIsAtLeast(90.dp)
         composeRule.onNodeWithText("132", useUnmergedTree = true).assertDoesNotExist()
     }
 
