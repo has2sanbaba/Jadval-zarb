@@ -460,16 +460,19 @@ jobs:
           name: zarbiqo-release-${{ needs.build-release.outputs.version_name }}
           path: release-dist
 
-      - name: Create or reuse draft release
+      - name: Create or resume draft release by ID
         id: release
         shell: bash
         run: |
           release_ids="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[] | select(.tag_name == env.RELEASE_TAG) | .id')"
-          create_release=false
+          if [[ "$release_ids" == *$'\n'* ]]; then
+            echo "::error::Multiple releases exist for ${RELEASE_TAG}; refusing to choose one."
+            exit 1
+          fi
+
           if [[ -n "$release_ids" ]]; then
-            [[ "$release_ids" != *$'\n'* ]] || { echo "::error::Multiple releases exist for ${RELEASE_TAG}; refusing to choose one."; exit 1; }
             release_id="$release_ids"
-            echo "::notice::Found an existing release for ${RELEASE_TAG}; checking whether it is the expected draft."
+            echo "::notice::Found an existing release for ${RELEASE_TAG}; resolving it by numeric ID."
           else
             cat > "${RUNNER_TEMP}/zarbiqo-release-notes.md" <<EOF
           ## Zarbiqo ${RELEASE_VERSION}
@@ -488,16 +491,15 @@ jobs:
 
           APK امضاشده برای نصب مستقیم و AAB امضاشده برای توزیع فروشگاهی است. checksumهای SHA-256 و اطلاعات ساخت نیز پیوست شده‌اند.
           EOF
-            gh release create "$RELEASE_TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --target "$RELEASE_COMMIT" \
-              --draft \
-              --title "Zarbiqo ${RELEASE_VERSION}" \
-              --notes-file "${RUNNER_TEMP}/zarbiqo-release-notes.md"
-            release_ids="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[] | select(.tag_name == env.RELEASE_TAG) | .id')"
-            [[ -n "$release_ids" && "$release_ids" != *$'\n'* ]] || { echo "::error::Could not uniquely resolve the newly created release for ${RELEASE_TAG}."; exit 1; }
-            release_id="$release_ids"
-            create_release=true
+            release_payload="$(jq -n \
+              --arg tag_name "$RELEASE_TAG" \
+              --arg target_commitish "$RELEASE_COMMIT" \
+              --arg name "Zarbiqo ${RELEASE_VERSION}" \
+              --rawfile body "${RUNNER_TEMP}/zarbiqo-release-notes.md" \
+              '{tag_name: $tag_name, target_commitish: $target_commitish, name: $name, body: $body, draft: true, prerelease: false}')"
+            release_json="$(printf '%s' "$release_payload" | gh api "repos/${GITHUB_REPOSITORY}/releases" --method POST --input -)"
+            release_id="$(jq -r '.id // empty' <<< "$release_json")"
+            echo "::notice::Created the draft for ${RELEASE_TAG}; continuing with its numeric release ID."
           fi
 
           [[ "$release_id" =~ ^[0-9]+$ ]] || { echo "::error::Resolved release ID is invalid."; exit 1; }
@@ -506,15 +508,51 @@ jobs:
           [[ "$(jq -r '.draft' <<< "$release_json")" == "true" ]] || { echo "::error::A published release already exists for ${RELEASE_TAG}; it will not be overwritten."; exit 1; }
           [[ "$(jq -r '.target_commitish' <<< "$release_json")" == "$RELEASE_COMMIT" ]] || { echo "::error::Draft release targets a different commit; refusing to reuse it."; exit 1; }
 
-          if [[ "$create_release" == "true" ]]; then
-            gh release upload "$RELEASE_TAG" \
-              "release-dist/Zarbiqo-v${RELEASE_VERSION}.apk" \
-              "release-dist/Zarbiqo-v${RELEASE_VERSION}.aab" \
-              release-dist/SHA256SUMS.txt \
-              release-dist/build-info.txt
-          else
-            echo "::notice::Reusing draft ${release_id}; existing release assets will not be overwritten."
-          fi
+          expected_assets=(
+            "Zarbiqo-v${RELEASE_VERSION}.apk"
+            "Zarbiqo-v${RELEASE_VERSION}.aab"
+            "SHA256SUMS.txt"
+            "build-info.txt"
+          )
+          assets="$(jq -r '.assets[].name' <<< "$release_json")"
+          while IFS= read -r asset_name; do
+            [[ -n "$asset_name" ]] || continue
+            case "$asset_name" in
+              "Zarbiqo-v${RELEASE_VERSION}.apk"|"Zarbiqo-v${RELEASE_VERSION}.aab"|SHA256SUMS.txt|build-info.txt) ;;
+              *) echo "::error::Unexpected asset in draft ${release_id}: ${asset_name}"; exit 1 ;;
+            esac
+          done <<< "$assets"
+
+          for name in "${expected_assets[@]}"; do
+            asset_path="release-dist/${name}"
+            [[ -s "$asset_path" ]] || { echo "::error::Verified build asset is missing: ${asset_path}"; exit 1; }
+            if grep -Fxq "$name" <<< "$assets"; then
+              echo "::notice::Preserving existing draft asset ${name}; it will not be overwritten."
+              continue
+            fi
+            encoded_name="$(jq -rn --arg name "$name" '$name | @uri')"
+            asset_response="$(curl --fail-with-body --silent --show-error --max-time 300 \
+              --request POST \
+              --header "Authorization: Bearer ${GH_TOKEN}" \
+              --header "Accept: application/vnd.github+json" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              --header "Content-Type: application/octet-stream" \
+              --data-binary "@${asset_path}" \
+              "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${release_id}/assets?name=${encoded_name}")"
+            response_name="$(jq -r '.name // empty' <<< "$asset_response")"
+            response_size="$(jq -r '.size // empty' <<< "$asset_response")"
+            expected_size="$(wc -c < "$asset_path" | tr -d '[:space:]')"
+            [[ "$response_name" == "$name" && "$response_size" == "$expected_size" ]] || {
+              echo "::error::GitHub did not confirm the uploaded asset ${name} with the expected size."
+              exit 1
+            }
+          done
+
+          release_json="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${release_id}")"
+          for name in "${expected_assets[@]}"; do
+            asset_count="$(jq --arg name "$name" '[.assets[] | select(.name == $name)] | length' <<< "$release_json")"
+            [[ "$asset_count" == "1" ]] || { echo "::error::Draft is missing exactly one ${name} asset after upload."; exit 1; }
+          done
           echo "release_id=${release_id}" >> "$GITHUB_OUTPUT"
 
       - name: Verify uploaded assets and checksums before publication
@@ -527,17 +565,24 @@ jobs:
           [[ "$(jq -r '.tag_name' <<< "$release_json")" == "$RELEASE_TAG" ]] || { echo "::error::Release tag does not match ${RELEASE_TAG}."; exit 1; }
           [[ "$(jq -r '.draft' <<< "$release_json")" == "true" ]] || { echo "::error::Release is not a draft; refusing to publish or alter it."; exit 1; }
           [[ "$(jq -r '.target_commitish' <<< "$release_json")" == "$RELEASE_COMMIT" ]] || { echo "::error::Release draft targets a different commit."; exit 1; }
-          assets="$(jq -r '.assets[].name' <<< "$release_json")"
-          for name in \
-            "Zarbiqo-v${RELEASE_VERSION}.apk" \
-            "Zarbiqo-v${RELEASE_VERSION}.aab" \
-            SHA256SUMS.txt \
-            build-info.txt; do
-            grep -Fxq "$name" <<< "$assets" || { echo "::error::Missing uploaded asset: $name"; exit 1; }
-          done
+          expected_assets=(
+            "Zarbiqo-v${RELEASE_VERSION}.apk"
+            "Zarbiqo-v${RELEASE_VERSION}.aab"
+            "SHA256SUMS.txt"
+            "build-info.txt"
+          )
           verify_dir="${RUNNER_TEMP}/zarbiqo-release-download"
           mkdir -p "$verify_dir"
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$verify_dir"
+          for name in "${expected_assets[@]}"; do
+            asset_count="$(jq --arg name "$name" '[.assets[] | select(.name == $name)] | length' <<< "$release_json")"
+            [[ "$asset_count" == "1" ]] || { echo "::error::Missing or duplicate uploaded asset: ${name}"; exit 1; }
+            asset_id="$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .id' <<< "$release_json")"
+            [[ "$asset_id" =~ ^[0-9]+$ ]] || { echo "::error::Invalid asset ID for ${name}."; exit 1; }
+            gh api "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}" \
+              --header "Accept: application/octet-stream" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              > "${verify_dir}/${name}"
+          done
           (
             cd "$verify_dir"
             sha256sum --check SHA256SUMS.txt
