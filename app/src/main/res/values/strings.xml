@@ -291,7 +291,7 @@
     <string name="home_activities">Explore interactive activities</string>
     <string name="curriculum_path_subtitle">Six connected stages move from equal groups to independent strategy choice and review.</string>
     <string name="curriculum_progress_explainer">Learn the idea first. Each stage includes short lessons, hands-on models, guided hints, and independent checks.</string>
-    <string name="curriculum_mastery_rule">Mastery needs at least 5 attempts, 80% accuracy, and 3 correct unhinted sessions at least 4 hours apart. A hint helps learning but does not count as independent mastery evidence.</string>
+    <string name="curriculum_mastery_rule" formatted="false">Mastery needs at least 5 attempts, 80% accuracy, and 3 correct unhinted sessions at least 4 hours apart. A hint helps learning but does not count as independent mastery evidence.</string>
     <string name="curriculum_stage_progress">%1$s of %2$s skills mastered</string>
     <string name="curriculum_stage_open">Available</string>
     <string name="curriculum_stage_locked">Complete and master the previous stage to unlock this one.</string>
@@ -362,8 +362,8 @@
     <string name="activity_written_algorithm_note">Multiply by each digit, keep each partial product aligned to its place, then add the rows.</string>
     <string name="activity_written_row">Digit %1$s at place %2$s gives row %3$s.</string>
     <string name="timed_practice_title">Optional gentle timer</string>
-    <string name="timed_practice_ready">Available after all four foundation lessons are mastered and at least 10 answers have 80% accuracy. It is practice—not a test.</string>
-    <string name="timed_practice_locked">Build the foundations and practise without a timer first. The optional timer opens after all four foundation skills are mastered and at least 10 answers have 80% accuracy.</string>
+    <string name="timed_practice_ready" formatted="false">Available after all four foundation lessons are mastered and at least 10 answers have 80% accuracy. It is practice—not a test.</string>
+    <string name="timed_practice_locked" formatted="false">Build the foundations and practise without a timer first. The optional timer opens after all four foundation skills are mastered and at least 10 answers have 80% accuracy.</string>
     <string name="timed_practice_start">Try a 60-second round</string>
     <string name="timed_practice_countdown">Optional round: %1$s seconds remain.</string>
     <string name="timed_practice_finished">The 60-second timer is over.</string>

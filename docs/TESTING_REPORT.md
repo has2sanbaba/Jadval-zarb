@@ -3,7 +3,7 @@
 **Date:** 2026-12-20 (UTC)<br>
 **Branch:** `arena/ff374180-jadval-zarb` (active)<br>
 **Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** the resource-copy correction and main Kotlin compilation have passed in CI. The latest PR run failed while compiling JVM tests because of invalid JUnit `assertThrows` calls in `SkillProgressTest`; this working tree now uses the correct class-argument form, but that test fix has not been rebuilt. Local Gradle is blocked because Java is not installed.
+**Status:** the resource-copy and Kotlin test-compilation fixes advanced CI to `:app:lintDebug`, where lint failed on unescaped literal percent signs in English strings. The current working tree marks those no-format strings `formatted="false"`; that change has not been rebuilt. Local Gradle is blocked because Java is not installed.
 
 ## Gradle / Android checks
 
@@ -14,7 +14,8 @@
 | `./gradlew :app:lintDebug` | **Not run locally** | Requires Gradle/JDK and Android SDK. |
 | `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | Requires the Android SDK and an attached emulator/device. |
 | GitHub Actions PR run `51267985015` | **Failed on commit `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. A later commit removes the possessive apostrophe; the next CI run passed resource compilation. |
-| GitHub Actions PR run `51268468952` | **Failed on commit `0d1edd23be9d4f7af856705fc8b5f8f6ab1981ae`** | Main Kotlin compilation exposed unresolved `clickable` in `LearningScreens.kt:283`; after that import fix, `:app:compileDebugUnitTestKotlin` failed on generic `assertThrows` calls in `SkillProgressTest.kt:84,92`. The current working tree fixes both issues, but has no CI rerun yet. Emulator tests were skipped. |
+| GitHub Actions PR run `51268468952` | **Failed on commit `0d1edd23be9d4f7af856705fc8b5f8f6ab1981ae`** | Main Kotlin compilation exposed unresolved `clickable` in `LearningScreens.kt:283`; after that import fix, `:app:compileDebugUnitTestKotlin` failed on generic `assertThrows` calls in `SkillProgressTest.kt:84,92`. A later commit fixes both issues; the next run moved on to lint. Emulator tests were skipped. |
+| GitHub Actions PR run `51269086299` | **Failed on commit `53e374c8fdb1bf2fed7b8c9c8714e0c4b80f16e0`** | `:app:lintDebug` reported `StringFormatInvalid` for the literal `80%` in `curriculum_mastery_rule` (`strings.xml:294`). The current working tree sets `formatted="false"` on the three English no-placeholder strings that contain literal percentages; this fix has not been rerun. Emulator tests were skipped. |
 
 No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed for the current branch. Static source checks do not establish a successful Android build.
 
@@ -43,7 +44,7 @@ Existing curriculum, skill-progress, persistence, and learner-journey tests are 
 
 ## Open checks
 
-1. Push the corrected JUnit `assertThrows` calls and obtain a new CI run; resolve any further unit-test, lint, or instrumentation failures.
+1. Push the `formatted="false"` resource updates and obtain a new CI run; resolve any further lint, test, build, or instrumentation failures.
 2. Inspect logs and screenshots for the exact fixed commit; do not reuse the earlier failed runs as proof of a fix.
 3. Review English/Persian on an emulator, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
 4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
