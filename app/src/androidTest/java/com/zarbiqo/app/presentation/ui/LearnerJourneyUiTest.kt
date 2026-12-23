@@ -1,5 +1,7 @@
 package com.zarbiqo.app.presentation.ui
 
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -13,6 +15,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import com.zarbiqo.app.MainActivity
 import com.zarbiqo.app.presentation.LearningViewModel
+import com.zarbiqo.app.domain.ActivityCatalog
+import com.zarbiqo.app.domain.ActivityEngine
 import com.zarbiqo.app.domain.QuestionFormat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,7 +42,7 @@ class LearnerJourneyUiTest {
     }
 
     @Test
-    fun learnerCompletesTheConceptLessonPracticesAndSeesSavedProgress() {
+    fun learnerBuildsEqualGroupsCompletesAnInteractiveSkillCheckAndSeesProgress() {
         prepareFreshEnglishLearner()
         val viewModel = learningViewModel()
 
@@ -48,26 +52,70 @@ class LearnerJourneyUiTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("nav_learn").performClick()
         composeRule.onNodeWithTag("lesson_start_0").performScrollTo().performClick()
-        composeRule.onNodeWithTag("lesson_step_0").assertExists()
-        composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
-        composeRule.onNodeWithTag("lesson_step_1").assertExists()
-        composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
-        composeRule.onNodeWithTag("lesson_step_2").assertExists()
-        composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
+        repeat(3) { step ->
+            composeRule.onNodeWithTag("lesson_step_$step").assertExists()
+            composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
+        }
         composeRule.onNodeWithTag("lesson_step_3").assertExists()
         composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
+        assertEquals("equal-groups-builder", viewModel.state.value.activitySession?.activityId)
 
+        val activity = requireNotNull(ActivityCatalog.get("equal-groups-builder"))
+        repeat(activity.challenges.size) {
+            val session = requireNotNull(viewModel.state.value.activitySession)
+            val task = ActivityEngine.task(activity.id, session.taskIndex)
+            if (activity.id == "equal-groups-builder") {
+                repeat(task.challenge.first) {
+                    composeRule.onNodeWithTag("activity_groups_increase").performScrollTo().performClick()
+                }
+                repeat(task.challenge.second) {
+                    composeRule.onNodeWithTag("activity_items_increase").performScrollTo().performClick()
+                }
+                composeRule.onNodeWithText(
+                    "${task.challenge.first} groups of ${task.challenge.second} = ${task.correctAnswer} objects",
+                ).assertExists()
+            }
+            val answerIndex = task.choices.indexOf(task.correctAnswer)
+            assertTrue(answerIndex >= 0)
+            composeRule.onNodeWithTag("activity_answer_${answerIndex}_${activity.id}")
+                .performScrollTo().performClick()
+            composeRule.onNodeWithTag("activity_feedback").assertExists()
+            composeRule.onNodeWithTag("activity_next").performScrollTo().performClick()
+        }
+
+        composeRule.onNodeWithText("Activity complete").assertExists()
+        assertEquals(4, viewModel.state.value.skills.getValue("equal-groups").attempts)
+        assertTrue(viewModel.state.value.progress.isNotEmpty())
+        composeRule.onNodeWithTag("activity_complete_library").performScrollTo().performClick()
+        composeRule.onNodeWithText("Interactive learning activities").assertExists()
+        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("lesson_step_3").assertExists()
+        viewModel.openProgress()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("progress_activities").assertExists()
+        composeRule.onNodeWithTag("skill_progress_equal-groups").assertExists()
+    }
+
+    @Test
+    fun gentleTimerIsLockedUntilAccuracyThresholdAndRemainsOptional() {
+        prepareFreshEnglishLearner()
+        val viewModel = learningViewModel()
+        composeRule.onNodeWithTag("nav_practice").performClick()
+        composeRule.onNodeWithTag("practice_start_timed").performScrollTo().assertIsNotEnabled()
+        composeRule.onNodeWithTag("practice_start").performScrollTo().performClick()
         repeat(10) {
             answerCurrentQuestionCorrectly(viewModel)
-            composeRule.onNodeWithTag("practice_feedback_correct").assertExists()
             composeRule.onNodeWithTag("practice_next").performScrollTo().performClick()
         }
 
-        composeRule.onNodeWithTag("practice_complete_action").assertExists()
-        composeRule.onNodeWithTag("practice_complete_done").performScrollTo().performClick()
-        composeRule.onNodeWithTag("nav_progress").performClick()
-        composeRule.onNodeWithTag("progress_practice").assertExists()
-        composeRule.onNodeWithText("Answers recorded").assertExists()
+        assertTrue(viewModel.state.value.progress.values.sumOf { it.attempts } >= 10)
+        assertTrue(viewModel.state.value.progress.values.sumOf { it.correct } >= 10)
+        viewModel.openPracticeHub()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("practice_start_timed").performScrollTo().assertIsEnabled().performClick()
+        assertTrue(viewModel.state.value.practiceSession?.timedStartedAtMillis != null)
+        composeRule.onNodeWithTag("timed_practice_no_penalty").assertExists()
     }
 
     @Test
@@ -142,7 +190,7 @@ class LearnerJourneyUiTest {
     }
 
     @Test
-    fun diagnosticSuggestsAGentleLessonAndKeepsAllLevelsAvailable() {
+    fun diagnosticSuggestsANextStepButMasteryStillGatesLaterStages() {
         prepareFreshEnglishLearner()
         val viewModel = learningViewModel()
 
@@ -161,7 +209,10 @@ class LearnerJourneyUiTest {
 
         composeRule.onNodeWithTag("diagnostic_recommended_lesson").performScrollTo().performClick()
         composeRule.onNodeWithTag("lesson_step_0").assertExists()
-        assertEquals(2, viewModel.state.value.lessonLevel)
+        assertEquals(0, viewModel.state.value.lessonLevel)
+        viewModel.openLearningPath()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("lesson_start_1").performScrollTo().assertIsNotEnabled()
     }
 
     @Test

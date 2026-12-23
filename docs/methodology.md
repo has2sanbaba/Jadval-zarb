@@ -1,37 +1,53 @@
 # Learning methodology and product decisions
 
-## Learning path
+## Curriculum structure
 
-Lessons are designed as a progression, not as a timed test:
+The new path in `app/src/main/java/com/zarbiqo/app/domain/Curriculum.kt` is a six-stage progression with four authored lessons per stage:
 
-1. **Meaning:** multiplication as equal groups, beginning with a concrete visual example.
-2. **Representation:** dots/groups, repeated addition, an array, and equal jumps on a number line connect different views of the same fact.
-3. **Flexible strategies:** learners can relate an unfamiliar fact to doubling, a known five/ten fact, or a nearby fact. The table explains patterns instead of only displaying answers.
-4. **Practice:** mixed and focused sets include direct answers, multiple choice, missing factors, true/false statements, and short everyday word problems. The learner can also use flashcards and a no-timer matching game.
-5. **Review:** the planner brings back due facts and gives priority to new or less accurate facts. Every lesson remains open; the learner can skip ahead rather than being locked behind a mastery gate.
+1. **Discover Multiplication** — equal groups, commutativity through arrays, skip-counting/equal jumps, rectangular area.
+2. **Build Basic Facts** — ×0/×1, doubling for ×2, ×5 from ×10 then halving, ×10 through place value.
+3. **Discover Patterns** — double twice for ×4, triple-doubling for ×8, three bounded ×9 views, and using known facts.
+4. **Develop Smart Strategies** — two-digit ×11 with a carried middle sum, ×12 as 10n + 2n, ×100 and multiples by place value, friendly-number compensation.
+5. **Multiply Larger Numbers** — distributive decomposition, all tens/ones partial products, the area/box model, the standard written algorithm compared with an optional line-intersection exploration.
+6. **Independent Mastery** — fact families and division, everyday equal-group problems, strategy choice/checking, and spaced review.
 
-The current app uses representative examples for each level. Level descriptions and lesson visuals are educational scaffolds, not a complete curriculum aligned to a particular country's grade standards.
+Each lesson stores bilingual objectives, an explanation, a worked example, a connection to prior learning, a common misconception and a correction. The active UI renders Persian/English copy with the learner's digit preference and isolates equations left-to-right. Stage *n* is enabled only when every skill in earlier stages meets the mastery rule; learners can repeat any activity in an unlocked stage. This deliberate progression replaces the former generic six-level/four-step example template.
 
-## Feedback and assessment
+## Activity set
 
-- Practice is **untimed by default**. There is no speed score, streak penalty, leaderboard, or public comparison.
-- A correct answer receives brief confirmation. An incorrect answer is described as a useful attempt, followed by the expected result and a relationship/strategy; the learner can retry or continue.
-- A hint is available before answering. Hint use is recorded locally, but it does not label the learner or block later progress.
-- The optional five-question check is framed as a suggestion for a starting point, not a grade or diagnosis; it can be skipped from Home.
-- Progress separates answer accuracy from the act of practising. “Mastered” is evidence-based: at least five attempts, at least 80% accuracy, and three correct sessions separated by four hours or more. The label is a product rule, not a validated educational threshold. Due dates may later invite review of a previously mastered fact.
+`ActivityCatalog.kt` supplies 26 launchable activities (all lessons have at least one activity; some skills have more than one): Equal Groups Builder, Array Architect, Number-Line Explorer, Doubling Machine, Finger Nine Challenge, Nine Pattern Detective, Eleven Builder, Number Split Workshop, Friendly Number Challenge, Area Model Architect, Standard Algorithm Workshop, optional Line Intersection Studio, Real-Life Multiplication, Rectangular Area Explorer, Zero and One Lab, Five-from-Ten Lab, Tens Place-Value Lab, Double-Twice Studio, Triple-Doubling Ladder, Known-Facts Builder, Ten-and-Two Decomposition Lab, Hundreds Place-Value Explorer, Partial Products Grid, Fact-Family Switch, Strategy Choice Challenge, and Spaced Skill Review.
 
-## Local review rule
+Activities generate a checked product and four distinct answer choices from deterministic challenge banks. Several models are manipulable (group/item counters, rotate an array, advance equal jumps, reveal successive doubles); every activity has a visible explanation/hint path and a four-task independent check. Wrong answers show the correct method plus the corresponding lesson's misconception and correction. Hints are supportive and recorded; a hint-assisted correct response does not count as independent mastery evidence.
 
-A correct answer advances the fact's review box up to five. The configured intervals are 1, 3, 7, 14, and 30 days; an incorrect answer schedules a short retry after 15 minutes. These are deliberately transparent software defaults. They are not asserted to be optimal for every learner or age group. Review can also be started manually, and no notification or background service is required.
+## Strategy and model boundaries
 
-## Inclusion choices
+- **Equal groups/repeated addition:** factors retain their group-count/amount meaning; number-line jumps skip-count by the amount in each group.
+- **Commutativity/arrays/area:** rotating rows and columns preserves the unit-square count. Area boxes enumerate every cross-product.
+- **×0/×1/×10/×100:** zero/one are explained by group meaning; tens and hundreds are named as place values rather than an unexplained “add zeros” rule.
+- **×2/×4/×8 and ×5:** the doubling machine advances the previous total; ×5 derives from a ten-product and halves it.
+- **×9:** `ActivityEngine.fingerNine` implements the n-th folded finger, `multiplyByNine` implements 10n−n, and `nineDigitPattern` is restricted to n=1…9. The digit-pattern view explicitly notes the leading-zero case for 9×1.
+- **×11:** the two-digit shortcut is limited to 10…99; `multiplyByEleven` preserves the middle ones digit and carries middle tens into the hundreds (e.g., 57×11 = 627 and 99×11 = 1089).
+- **×12, decomposition, partial products, area and written rows:** each place-value contribution is calculated with `Long` product arithmetic and included before recombination.
+- **Compensation:** the engine records the friendly-factor product and a signed correction; it checks that the corrected result equals direct multiplication.
+- **Line intersections:** optional and restricted to two-digit factors. `lineIntersection` derives ones, cross, and tens diagonal intersection groups, carries each group into the next, and checks against the direct product. The UI presents grouped counts/carries rather than a literal line drawing; it is a conceptual extension, not a more efficient general algorithm. Standard place-value methods remain the main instruction.
+- **Division/fact families:** the same product and factors are shown in related multiplication and division statements.
 
-- Start from the idea of equal groups; no age, account, placement score, or prior mastery is required.
-- Let learners jump among six levels and explore the full table.
-- Use both visual and symbolic representations and explain the connection.
-- Keep sessions short, varied, and non-punitive. Avoid treating rapid recall as the sole definition of fluency.
-- Support English/Persian, RTL/LTR, Persian/Latin digits, system font scaling, dark/light/system appearance, touch targets, and screen-reader labels.
+## Mastery, review, and assessment
+
+`SkillProgress` is separate from pre-existing `FactProgress`. Skill mastery is visible and requires at least 5 attempts, at least 80% accuracy, and 3 correct, unhinted evidence sessions separated by 4 hours or more. Four answers in one activity cannot manufacture four spaced sessions. A review due date can change a mastered skill's current status to “Needs review” without erasing the mastery record. These thresholds are product rules, not validated educational cut-offs.
+
+An incorrect skill response schedules a 15-minute revisit. Correct responses advance local review boxes through 1, 3, 7, 14, and 30 days. The due-first `SkillReviewPlanner` only affects the optional review path; it is not a grade. Existing fact-level progress and its codec remain intact. New skill records are additive `skill_<lesson-id>` SharedPreferences entries under the existing schema version; the explicit Delete Learning Progress action removes both fact and skill records while preserving preferences.
+
+The five-question diagnostic remains optional and non-graded. Untimed practice is the default. An optional 60-second practice round is exposed only after at least 10 recorded fact answers and at least 80% accuracy; it never auto-stops the session, imposes no penalty, and speed is not part of either mastery formula.
+
+## Source and evidence note
+
+The task supplied an explicit checklist of multiplication techniques. This implementation follows that checklist. The referenced Gamma article's original URL/content was not available in the repository or conversation context; a read-only Dropbox search for “Gamma” returned no matches, and the article was not independently retrieved in this environment. This document does **not** claim that the Gamma article was verified or that its wording/examples have been reproduced verbatim. Confirm the actual source before making any provenance claim. The line-intersection activity is included only because the task explicitly marked it optional, and its mathematical scope/limitations are stated in the activity.
+
+## Inclusion and privacy
+
+English LTR and Persian RTL copy are supplied for curriculum and activity descriptions. Numeric output respects automatic/Latin/Persian digit style; equations use LTR isolates inside both layouts. Activities use responsive/scrollable rows and accessible text for key visual models. The learning path does not ask for age, grade, account, network connection, or placement score. All records remain in the existing local private SharedPreferences store; no permission, account, analytics, ad, tracking, or network dependency was added.
 
 ## What this methodology does not claim
 
-The app has not been tested in a classroom or evaluated in a controlled learning study. Research on retrieval practice, spacing, and fact fluency informed design choices but does not establish that this particular app, its exact intervals, or its mastery threshold improves outcomes. See [Research notes](research.md).
+The implementation has not been evaluated in a classroom or controlled learning study. Unit/UI tests can validate math and flows, not prove educational outcomes, accessibility conformance, or a universally appropriate mastery threshold. See [Research notes](research.md) for cautious external context.

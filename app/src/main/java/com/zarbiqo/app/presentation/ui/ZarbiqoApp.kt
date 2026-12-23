@@ -235,6 +235,7 @@ private fun ScreenContent(
             onStartLesson = { viewModel.openLesson(0) },
             onContinueLearning = viewModel::resumeLesson,
             onStartPractice = viewModel::openPracticeHub,
+            onActivities = viewModel::openActivities,
             onReview = viewModel::startRecommendedReview,
             onDiagnostic = viewModel::startDiagnostic,
             onSkipDiagnostic = { viewModel.openLesson(0) },
@@ -243,10 +244,10 @@ private fun ScreenContent(
             onMemory = viewModel::startMemoryGame,
             modifier = modifier,
         )
-        Destination.LEARNING_PATH -> LearningPathScreen(
+        Destination.LEARNING_PATH -> CurriculumLearningPathScreen(
             state = state,
             onOpenLesson = viewModel::openLesson,
-            onStartPractice = viewModel::openPracticeHub,
+            onOpenActivities = viewModel::openActivities,
             modifier = modifier,
         )
         Destination.TABLE -> MultiplicationTableScreen(
@@ -255,11 +256,12 @@ private fun ScreenContent(
             onPracticeGroup = viewModel::practiceGroup,
             modifier = modifier,
         )
-        Destination.LESSON -> LessonScreen(
+        Destination.LESSON -> CurriculumLessonScreen(
             state = state,
             onPrevious = viewModel::previousLessonStep,
             onNext = viewModel::nextLessonStep,
-            onPractice = viewModel::practiceGroup,
+            onOpenActivity = viewModel::openLessonActivity,
+            onOpenActivities = viewModel::openActivities,
             modifier = modifier,
         )
         Destination.PRACTICE -> PracticeHubOrSession(
@@ -288,10 +290,28 @@ private fun ScreenContent(
             onReturnToPractice = viewModel::openPracticeHub,
             modifier = modifier,
         )
+        Destination.ACTIVITY_HUB -> ActivityHubScreen(
+            state = state,
+            onOpenActivity = viewModel::openActivity,
+            onReviewSkills = viewModel::openRecommendedSkillReview,
+            modifier = modifier,
+        )
+        Destination.ACTIVITY -> LearningActivityScreen(
+            state = state,
+            session = state.activitySession,
+            onHint = viewModel::revealActivityHint,
+            onAnswer = viewModel::submitActivityAnswer,
+            onAdvance = viewModel::advanceActivity,
+            onBackToActivities = viewModel::openActivities,
+            onRestart = viewModel::restartActivity,
+            modifier = modifier,
+        )
         Destination.PROGRESS -> ProgressScreen(
             state = state,
             onReview = viewModel::startRecommendedReview,
+            onReviewSkills = viewModel::openRecommendedSkillReview,
             onPractice = viewModel::openPracticeHub,
+            onActivities = viewModel::openActivities,
             modifier = modifier,
         )
         Destination.SETTINGS -> SettingsScreen(
@@ -322,6 +342,8 @@ private fun routeTitle(destination: Destination): Int = when (destination) {
     Destination.DIAGNOSTIC -> R.string.topbar_title_diagnostic
     Destination.FLASHCARDS -> R.string.topbar_title_flashcards
     Destination.MEMORY_GAME -> R.string.topbar_title_memory
+    Destination.ACTIVITY_HUB -> R.string.topbar_title_activities
+    Destination.ACTIVITY -> R.string.topbar_title_activity
     Destination.PROGRESS -> R.string.topbar_title_progress
     Destination.SETTINGS -> R.string.topbar_title_settings
     Destination.ABOUT -> R.string.topbar_title_about
@@ -357,7 +379,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 private fun tabFor(destination: Destination): Destination = when (destination) {
-    Destination.LESSON -> Destination.LEARNING_PATH
+    Destination.LESSON, Destination.ACTIVITY_HUB, Destination.ACTIVITY -> Destination.LEARNING_PATH
     Destination.FLASHCARDS, Destination.MEMORY_GAME, Destination.DIAGNOSTIC -> Destination.PRACTICE
     Destination.SETTINGS, Destination.ABOUT -> Destination.HOME
     else -> destination

@@ -1,5 +1,7 @@
 # Testing and verification
 
+> Historical report for the earlier implementation at PR CI head `a15deabd4ea8b8edd4dc981478a67cc06e3afb41`. It does not verify the current six-stage rebuild. See [the current task report](TESTING_REPORT.md) for commands and evidence on the active Arena branch.
+
 ## Test layers
 
 ### JVM unit tests (`app/src/test/`)

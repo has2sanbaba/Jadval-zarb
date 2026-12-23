@@ -24,6 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -45,6 +49,7 @@ import com.zarbiqo.app.presentation.AppUiState
 import com.zarbiqo.app.presentation.Destination
 import com.zarbiqo.app.presentation.LearningViewModel
 import com.zarbiqo.app.presentation.PracticeSession
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun PracticeHubOrSession(
@@ -60,6 +65,7 @@ internal fun PracticeHubOrSession(
             onSelectAll = viewModel::selectAllPracticeGroups,
             onSetFormat = viewModel::setPracticeFormat,
             onStart = viewModel::startPractice,
+            onStartTimed = viewModel::startTimedPractice,
             onReview = viewModel::startRecommendedReview,
             onFlashcards = viewModel::startFlashcards,
             onMemory = viewModel::startMemoryGame,
@@ -82,6 +88,7 @@ private fun PracticeHubScreen(
     onSelectAll: () -> Unit,
     onSetFormat: (QuestionFormat) -> Unit,
     onStart: () -> Unit,
+    onStartTimed: () -> Unit,
     onReview: () -> Unit,
     onFlashcards: () -> Unit,
     onMemory: () -> Unit,
@@ -90,6 +97,9 @@ private fun PracticeHubScreen(
     val maxFactor = state.preferences.maxFactor
     val nowMillis = System.currentTimeMillis()
     val dueCount = state.progress.values.count { it.attempts > 0 && it.dueAtMillis <= nowMillis }
+    val recordedAttempts = state.progress.values.sumOf { it.attempts }
+    val recordedCorrect = state.progress.values.sumOf { it.correct }
+    val timedPracticeReady = recordedAttempts >= 10 && recordedCorrect.toDouble() / recordedAttempts >= 0.8
     PageContent(modifier = modifier) {
         SectionTitle(
             title = stringResource(R.string.practice_title),
@@ -155,6 +165,21 @@ private fun PracticeHubScreen(
             onClick = onStart,
             modifier = Modifier.testTag("practice_start"),
         )
+
+        LearningCard {
+            Text(stringResource(R.string.timed_practice_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(if (timedPracticeReady) R.string.timed_practice_ready else R.string.timed_practice_locked),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SecondaryAction(
+                label = stringResource(R.string.timed_practice_start),
+                onClick = onStartTimed,
+                enabled = timedPracticeReady,
+                modifier = Modifier.testTag("practice_start_timed"),
+            )
+        }
 
         LearningCard {
             Text(stringResource(R.string.practice_review_due), style = MaterialTheme.typography.titleLarge)
@@ -289,6 +314,7 @@ private fun PracticeSessionScreen(
                 progress = session.questionNumber.toFloat() / session.totalQuestions,
                 label = progressLabel,
             )
+            TimedPracticeTimer(state = state, session = session)
             LearningCard {
                 QuestionPrompt(state = state, question = question)
 
@@ -491,6 +517,41 @@ private fun PracticeSessionScreen(
 }
 
 @Composable
+private fun TimedPracticeTimer(state: AppUiState, session: PracticeSession) {
+    val startedAt = session.timedStartedAtMillis ?: return
+    var now by remember(startedAt) { mutableLongStateOf(System.currentTimeMillis()) }
+    val endAt = startedAt + GENTLE_TIMER_MILLIS
+    LaunchedEffect(startedAt, session.completed) {
+        if (session.completed) return@LaunchedEffect
+        while (System.currentTimeMillis() < endAt) {
+            now = System.currentTimeMillis()
+            delay(1_000L)
+        }
+        now = System.currentTimeMillis()
+    }
+    val remaining = (endAt - now).coerceAtLeast(0L)
+    val timerLabel = if (remaining > 0L) {
+        stringResource(R.string.timed_practice_countdown, formatNumber(state, ((remaining + 999L) / 1_000L).toInt()))
+    } else {
+        stringResource(R.string.timed_practice_finished)
+    }
+    LearningCard {
+        Text(stringResource(R.string.timed_practice_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            timerLabel,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.secondary,
+        )
+        Text(
+            stringResource(R.string.timed_practice_no_penalty),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("timed_practice_no_penalty"),
+        )
+    }
+}
+
+@Composable
 private fun QuestionPrompt(state: AppUiState, question: Question) {
     when (question.format) {
         QuestionFormat.WORD_PROBLEM -> {
@@ -570,6 +631,7 @@ private fun expectedAnswer(question: Question): Int = when (question.format) {
 }
 
 private const val QuestionGeneratorCount = 3
+private const val GENTLE_TIMER_MILLIS = 60_000L
 
 @Composable
 internal fun FlashcardsScreen(

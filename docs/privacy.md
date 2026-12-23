@@ -4,13 +4,13 @@
 
 - There is no account, server, sign-in, advertising, analytics, or telemetry implementation.
 - The app manifest declares no `INTERNET` permission and no other runtime permission. The app does not send learning history off-device.
-- Learning facts and display preferences are stored in a private `SharedPreferences` file under the app's sandbox. Fact records contain a canonical pair of factors; attempt/correct/incorrect and hint counts; a review box and due time; the last practice time; and separated-success evidence. Preferences contain app language, number style, theme, presentation style, expanded table setting, onboarding completion, and last lesson position.
+- Fact history, curriculum-skill history, and display preferences are stored in a private `SharedPreferences` file under the app's sandbox. Fact records retain canonical factor pairs and their attempt/correct/incorrect/hint counts, review box/due time, last practice time, and separated-success evidence. Skill records are additive `skill_<lesson-id>` entries with corresponding attempt, hint, review, and independent-mastery evidence. Preferences contain app language, number style, theme, presentation style, expanded table setting, onboarding completion, and last lesson position. Skill records were added without replacing the existing fact-history records or increasing the stored schema version.
 - This store is **not encrypted by the app**. Android's normal app sandbox applies. `android:allowBackup="false"` is set to avoid backing up this profile through the app's Android backup configuration.
 - No persistent identifier, location, contact, microphone, camera, or device sensor data is collected.
 
 ## User control and retention
 
-Settings → Delete learning progress opens a confirmation dialog. Confirming removes fact-progress records while retaining language, number style, theme, presentation style, expanded table, onboarding, and lesson-position preferences. The action cannot be undone. Uninstalling the app or clearing its app data also removes the local store.
+Settings → Delete learning progress opens a confirmation dialog. Confirming removes fact- and skill-progress records while retaining language, number style, theme, presentation style, expanded table, onboarding, and lesson-position preferences. The action cannot be undone. Uninstalling the app or clearing its app data also removes the local store.
 
 There is no export/import or cloud sync in this version. The app sends no scheduled notification and does no background upload.
 

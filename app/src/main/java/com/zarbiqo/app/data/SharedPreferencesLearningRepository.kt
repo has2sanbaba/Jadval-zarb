@@ -3,11 +3,13 @@ package com.zarbiqo.app.data
 import android.content.Context
 import android.content.SharedPreferences
 import com.zarbiqo.app.domain.AppPreferences
+import com.zarbiqo.app.domain.CurriculumCatalog
 import com.zarbiqo.app.domain.Fact
 import com.zarbiqo.app.domain.FactProgress
 import com.zarbiqo.app.domain.MultiplicationEngine
 import com.zarbiqo.app.domain.NumberStyle
 import com.zarbiqo.app.domain.PresentationStyle
+import com.zarbiqo.app.domain.SkillProgress
 import com.zarbiqo.app.domain.ThemeMode
 
 /**
@@ -22,6 +24,7 @@ class SharedPreferencesLearningRepository(context: Context) : LearningRepository
     override fun snapshot(): LearningSnapshot = LearningSnapshot(
         preferences = readPreferences(),
         progress = readProgress(),
+        skills = readSkillProgress(),
     )
 
     @Synchronized
@@ -57,10 +60,27 @@ class SharedPreferencesLearningRepository(context: Context) : LearningRepository
     }
 
     @Synchronized
+    override fun recordSkillAttempt(
+        skillId: String,
+        wasCorrect: Boolean,
+        usedHint: Boolean,
+        nowMillis: Long,
+    ): SkillProgress {
+        require(CurriculumCatalog.lessons.any { it.id == skillId }) { "Unknown curriculum skill: $skillId" }
+        val current = readSkillProgress()[skillId] ?: SkillProgress()
+        val updated = current.recordAttempt(wasCorrect, usedHint, nowMillis)
+        preferences.edit()
+            .putString(SKILL_PROGRESS_PREFIX + skillId, SkillProgressCodec.encode(updated))
+            .putInt(KEY_SCHEMA_VERSION, SCHEMA_VERSION)
+            .apply()
+        return updated
+    }
+
+    @Synchronized
     override fun clearLearningProgress() {
         val editor = preferences.edit()
         preferences.all.keys
-            .filter { it.startsWith(PROGRESS_PREFIX) }
+            .filter { it.startsWith(PROGRESS_PREFIX) || it.startsWith(SKILL_PROGRESS_PREFIX) }
             .forEach(editor::remove)
         editor.apply()
     }
@@ -77,6 +97,20 @@ class SharedPreferencesLearningRepository(context: Context) : LearningRepository
                     fact.second > MultiplicationEngine.EXPANDED_MAX_FACTOR
                 ) return@forEach
                 FactProgressCodec.decode(value)?.let { put(fact.key, it) }
+            }
+        }
+    }
+
+    private fun readSkillProgress(): Map<String, SkillProgress> {
+        val schemaVersion = preferences.getInt(KEY_SCHEMA_VERSION, SCHEMA_VERSION)
+        if (schemaVersion != SCHEMA_VERSION) return emptyMap()
+        val knownSkills = CurriculumCatalog.lessons.mapTo(hashSetOf<String>()) { it.id }
+        return buildMap {
+            preferences.all.forEach { (key, value) ->
+                if (!key.startsWith(SKILL_PROGRESS_PREFIX) || value !is String) return@forEach
+                val skillId = key.removePrefix(SKILL_PROGRESS_PREFIX)
+                if (skillId !in knownSkills) return@forEach
+                SkillProgressCodec.decode(value)?.let { put(skillId, it) }
             }
         }
     }
@@ -111,6 +145,7 @@ class SharedPreferencesLearningRepository(context: Context) : LearningRepository
     companion object {
         const val PREFERENCES_NAME = "zarbiqo_local_profile"
         private const val PROGRESS_PREFIX = "fact_"
+        private const val SKILL_PROGRESS_PREFIX = "skill_"
         private const val KEY_LANGUAGE = "language"
         private const val KEY_NUMBER_STYLE = "number_style"
         private const val KEY_THEME = "theme"

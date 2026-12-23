@@ -28,6 +28,7 @@ internal fun HomeScreen(
     onStartLesson: () -> Unit,
     onContinueLearning: () -> Unit,
     onStartPractice: () -> Unit,
+    onActivities: () -> Unit,
     onReview: () -> Unit,
     onDiagnostic: () -> Unit,
     onSkipDiagnostic: () -> Unit,
@@ -150,6 +151,11 @@ internal fun HomeScreen(
                 modifier = Modifier.weight(1f).testTag("home_memory_button"),
             )
         }
+        SecondaryAction(
+            label = stringResource(R.string.home_activities),
+            onClick = onActivities,
+            modifier = Modifier.testTag("home_activities"),
+        )
 
         LearningCard {
             Text(stringResource(R.string.home_progress_card), style = MaterialTheme.typography.titleMedium)

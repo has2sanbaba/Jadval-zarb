@@ -4,8 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.zarbiqo.app.data.LearningRepository
 import com.zarbiqo.app.data.SharedPreferencesLearningRepository
+import com.zarbiqo.app.domain.ActivityCatalog
+import com.zarbiqo.app.domain.ActivityEngine
 import com.zarbiqo.app.domain.AppPreferences
 import com.zarbiqo.app.domain.AnswerNormalizer
+import com.zarbiqo.app.domain.CurriculumCatalog
 import com.zarbiqo.app.domain.Fact
 import com.zarbiqo.app.domain.FactProgress
 import com.zarbiqo.app.domain.MultiplicationEngine
@@ -15,6 +18,7 @@ import com.zarbiqo.app.domain.PresentationStyle
 import com.zarbiqo.app.domain.Question
 import com.zarbiqo.app.domain.QuestionFormat
 import com.zarbiqo.app.domain.QuestionGenerator
+import com.zarbiqo.app.domain.SkillReviewPlanner
 import com.zarbiqo.app.domain.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,18 +53,149 @@ internal class LearningViewModel(
     fun openTable() = showTab(Destination.TABLE)
     fun openPracticeHub() = showTab(Destination.PRACTICE)
     fun openProgress() = showTab(Destination.PROGRESS)
+    fun openActivities() {
+        val current = mutableState.value
+        val nextStack = when (current.destination) {
+            Destination.ACTIVITY -> if (current.backStack.lastOrNull() == Destination.ACTIVITY_HUB) {
+                current.backStack.dropLast(1)
+            } else {
+                current.backStack
+            }
+            Destination.ACTIVITY_HUB -> current.backStack
+            else -> current.backStack + current.destination
+        }
+        mutableState.value = current.copy(
+            destination = Destination.ACTIVITY_HUB,
+            backStack = nextStack,
+            activitySession = null,
+        )
+    }
 
     fun openLesson(level: Int) {
-        require(level in 0..5)
-        updatePreferences { copy(lastLessonLevel = level, lastLessonStep = 0) }
-        navigate(Destination.LESSON) { copy(lessonLevel = level, lessonStep = 0) }
+        require(level in CurriculumCatalog.stages.indices)
+        val current = mutableState.value
+        val target = if (CurriculumCatalog.stageUnlocked(level, current.skills)) {
+            level
+        } else {
+            CurriculumCatalog.stages.indices.firstOrNull { CurriculumCatalog.stageUnlocked(it, current.skills) } ?: 0
+        }
+        updatePreferences { copy(lastLessonLevel = target, lastLessonStep = 0) }
+        navigate(Destination.LESSON) { copy(lessonLevel = target, lessonStep = 0) }
     }
 
     fun resumeLesson() {
         val current = mutableState.value
-        navigate(Destination.LESSON) {
-            copy(lessonLevel = current.preferences.lastLessonLevel, lessonStep = current.preferences.lastLessonStep)
+        val remembered = current.preferences.lastLessonLevel
+        val target = if (CurriculumCatalog.stageUnlocked(remembered, current.skills)) {
+            remembered
+        } else {
+            CurriculumCatalog.stages.indices.firstOrNull { CurriculumCatalog.stageUnlocked(it, current.skills) } ?: 0
         }
+        navigate(Destination.LESSON) {
+            copy(lessonLevel = target, lessonStep = current.preferences.lastLessonStep)
+        }
+    }
+
+    fun openLessonActivity() {
+        val current = mutableState.value
+        val lesson = CurriculumCatalog.lesson(current.lessonLevel, current.lessonStep)
+        val activity = ActivityCatalog.forLesson(lesson.id).firstOrNull()
+        if (activity == null) openActivities() else openActivity(activity.id)
+    }
+
+    fun openActivity(activityId: String) {
+        val activity = requireNotNull(ActivityCatalog.get(activityId)) { "Unknown activity: $activityId" }
+        val lesson = CurriculumCatalog.lessons.single { it.id == activity.lessonId }
+        val current = mutableState.value
+        if (!CurriculumCatalog.stageUnlocked(lesson.stage, current.skills)) return
+        navigate(Destination.ACTIVITY) {
+            copy(
+                activitySession = ActivitySession(activityId = activityId),
+                practiceSession = null,
+            )
+        }
+    }
+
+    fun restartActivity() {
+        val id = mutableState.value.activitySession?.activityId ?: return
+        openActivity(id)
+    }
+
+    fun openRecommendedSkillReview() {
+        val current = mutableState.value
+        val now = System.currentTimeMillis()
+        val unlockedIds = CurriculumCatalog.lessons
+            .filter { CurriculumCatalog.stageUnlocked(it.stage, current.skills) }
+            .map { it.id }
+        val hasDueSkill = unlockedIds.any { id ->
+            val progress = current.skills[id]
+            progress != null && progress.attempts > 0 && progress.dueAtMillis <= now
+        }
+        if (!hasDueSkill) return
+        val lessonId = SkillReviewPlanner.nextSkill(unlockedIds, current.skills, now) ?: return
+        val activity = ActivityCatalog.forLesson(lessonId).firstOrNull() ?: return
+        openActivity(activity.id)
+    }
+
+    fun revealActivityHint() {
+        val current = mutableState.value
+        val session = current.activitySession ?: return
+        if (session.completed || session.selectedAnswer != null) return
+        mutableState.value = current.copy(
+            activitySession = session.copy(hintUsed = true, hintRevealed = true),
+        )
+    }
+
+    fun submitActivityAnswer(answer: Long) {
+        val current = mutableState.value
+        val session = current.activitySession ?: return
+        if (session.completed || session.selectedAnswer != null) return
+        val task = ActivityEngine.task(session.activityId, session.taskIndex)
+        val wasCorrect = answer == task.correctAnswer
+        val challenge = task.challenge
+        if (challenge.first <= MultiplicationEngine.EXPANDED_MAX_FACTOR &&
+            challenge.second <= MultiplicationEngine.EXPANDED_MAX_FACTOR
+        ) {
+            recordAttempt(Fact(challenge.first, challenge.second), wasCorrect, session.hintUsed)
+        }
+        val refreshed = mutableState.value
+        val updatedSkill = repository.recordSkillAttempt(
+            skillId = task.activity.lessonId,
+            wasCorrect = wasCorrect,
+            usedHint = session.hintUsed,
+            nowMillis = System.currentTimeMillis(),
+        )
+        val latest = mutableState.value
+        mutableState.value = latest.copy(
+            skills = latest.skills + (task.activity.lessonId to updatedSkill),
+            activitySession = (refreshed.activitySession ?: session).copy(
+                selectedAnswer = answer,
+                wasCorrect = wasCorrect,
+                correctCount = session.correctCount + if (wasCorrect) 1 else 0,
+            ),
+        )
+    }
+
+    fun advanceActivity() {
+        val current = mutableState.value
+        val session = current.activitySession ?: return
+        if (session.selectedAnswer == null || session.completed) return
+        val activity = ActivityCatalog.get(session.activityId) ?: return
+        if (session.taskIndex + 1 >= activity.challenges.size) {
+            mutableState.value = current.copy(
+                activitySession = session.copy(completed = true),
+            )
+            return
+        }
+        mutableState.value = current.copy(
+            activitySession = session.copy(
+                taskIndex = session.taskIndex + 1,
+                selectedAnswer = null,
+                wasCorrect = null,
+                hintUsed = false,
+                hintRevealed = false,
+            ),
+        )
     }
 
     fun nextLessonStep() = setLessonStep((mutableState.value.lessonStep + 1).coerceAtMost(3))
@@ -107,6 +242,23 @@ internal class LearningViewModel(
             format = current.practiceFormat,
             diagnostic = false,
             recommendedOnly = false,
+        )
+    }
+
+    fun startTimedPractice() {
+        val current = mutableState.value
+        val attempts = current.progress.values.sumOf(FactProgress::attempts)
+        val correct = current.progress.values.sumOf(FactProgress::correct)
+        if (attempts < TIMED_PRACTICE_MIN_ATTEMPTS || correct.toDouble() / attempts < TIMED_PRACTICE_MIN_ACCURACY) return
+        beginSession(
+            destination = Destination.PRACTICE,
+            groups = current.selectedGroups.takeIf { it.isNotEmpty() }
+                ?: (0..current.preferences.maxFactor).toSet(),
+            maxFactor = current.preferences.maxFactor,
+            format = QuestionFormat.MIXED,
+            diagnostic = false,
+            recommendedOnly = false,
+            timed = true,
         )
     }
 
@@ -384,9 +536,11 @@ internal class LearningViewModel(
         repository.clearLearningProgress()
         mutableState.value = mutableState.value.copy(
             progress = emptyMap(),
+            skills = emptyMap(),
             practiceSession = null,
             flashcard = null,
             memoryGame = null,
+            activitySession = null,
             selectedTableFact = null,
         )
     }
@@ -449,6 +603,7 @@ internal class LearningViewModel(
         format: QuestionFormat,
         diagnostic: Boolean,
         recommendedOnly: Boolean,
+        timed: Boolean = false,
     ) {
         val current = mutableState.value
         val now = System.currentTimeMillis()
@@ -475,6 +630,7 @@ internal class LearningViewModel(
             totalQuestions = totalQuestions,
             seenFactKeys = first.second,
             diagnostic = diagnostic,
+            timedStartedAtMillis = if (timed) now else null,
         )
         navigate(destination) {
             copy(
@@ -529,6 +685,8 @@ internal class LearningViewModel(
 
     companion object {
         private const val PRACTICE_SESSION_LENGTH = 10
+        private const val TIMED_PRACTICE_MIN_ATTEMPTS = 10
+        private const val TIMED_PRACTICE_MIN_ACCURACY = 0.8
         private val TOP_LEVEL_DESTINATIONS = setOf(
             Destination.HOME,
             Destination.LEARNING_PATH,

@@ -79,9 +79,12 @@ class LocalizedAppScreenshotTest {
 
         composeRule.onNodeWithTag("nav_learn").performClick()
         composeRule.onNodeWithTag("lesson_start_0").performScrollTo().performClick()
-        capture("lesson-concept-$language.png")
+        capture("lesson-equal-groups-$language.png")
         repeat(3) { composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick() }
-        capture("lesson-array-$language.png")
+        capture("lesson-skill-check-$language.png")
+        composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
+        capture("activity-equal-groups-$language.png")
+        composeRule.onNodeWithTag("back_button").performClick()
         composeRule.onNodeWithTag("back_button").performClick()
         composeRule.onNodeWithTag("nav_home").performClick()
     }
