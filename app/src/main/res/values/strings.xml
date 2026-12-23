@@ -375,5 +375,5 @@
     <string name="activity_strategy_split">Split a factor</string>
     <string name="activity_strategy_compensation">Use a friendly ten</string>
     <string name="activity_strategy_split_note">Splitting is distributive: add every partial product.</string>
-    <string name="activity_spaced_review_tip">%1$s skills are due now. This activity revisits representative facts; the library's review action selects a saved skill that is due.</string>
+    <string name="activity_spaced_review_tip">%1$s skills are due now. This activity revisits representative facts; the review action in the activity library selects a saved skill that is due.</string>
 </resources>

@@ -7,7 +7,7 @@
 ## Build and runtime evidence
 
 - The workspace has no `java` executable; local Gradle cannot reach the build. Android SDK/`adb`/emulator checks are also unavailable here.
-- GitHub CI run `51263084214` on the earlier PR #11 head failed at `:app:compileDebugKotlin` before the fixes in this working tree. Its annotations identified Kotlin string interpolation and an exhaustive-`when` issue in `ActivityCatalog.kt`; this branch has edits intended to fix those issues, but there is no post-edit build result yet.
+- GitHub CI run `51263084214` on the earlier PR #11 head failed at `:app:compileDebugKotlin` before the Kotlin fixes in this working tree; its annotations identified string interpolation and an exhaustive-`when` issue in `ActivityCatalog.kt`. PR CI run `51267985015` on commit `05d55cd` then failed at `:app:mergeDebugResources` while flattening the new `activity_spaced_review_tip` string because of an invalid escape. The current working tree removes its possessive apostrophe, but that resource fix has not been rebuilt yet.
 - Unit tests, resource compilation, lint, persistence integration, and Compose instrumentation are not verified for the current edits. Static source inspection is not a substitute for a successful Gradle run.
 - No API 21 device, physical-device, screenshot, TalkBack, switch-access, large-font, contrast, landscape, or foldable review has been completed for the current changes.
 

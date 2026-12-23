@@ -2,23 +2,24 @@
 
 **Date:** 2026-12-20 (UTC)<br>
 **Branch:** `arena/ff374180-jadval-zarb` (active)<br>
-**Base / current HEAD before working-tree edits:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** this working tree has source, test, and documentation edits, but the current edits have not been compiled or executed. The workspace has no Java runtime; no post-edit CI result is available yet.
+**Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
+**Status:** source, test, and documentation edits are on this branch, but the latest uncommitted resource fix has not been built. Local Gradle is blocked because Java is not installed. The most recent PR CI run failed at resource compilation; a rerun on the fixed commit is pending.
 
 ## Gradle / Android checks
 
 | Check | Current working-tree result | Evidence |
 | --- | --- | --- |
-| `./gradlew :app:compileDebugKotlin` | **Blocked before Gradle** | `java -version` reports `java: command not found`; earlier wrapper attempts stopped because `JAVA_HOME` was unset and no Java executable was on `PATH`. |
-| `./gradlew :app:testDebugUnitTest` | **Not run on current edits** | Requires a JDK; the JVM unit tests added/modified here remain unexecuted. |
-| `./gradlew :app:lintDebug` | **Not run on current edits** | Requires Gradle/JDK and Android SDK. |
-| `./gradlew :app:connectedDebugAndroidTest` | **Not run on current edits** | Requires the Android SDK and an attached emulator/device. |
+| `./gradlew :app:compileDebugKotlin` | **Not run locally** | `java -version` reports `java: command not found`; earlier wrapper attempts stopped because `JAVA_HOME` was unset and no Java executable was on `PATH`. |
+| `./gradlew :app:testDebugUnitTest` | **Not run locally** | Requires a JDK; the JVM unit tests added/modified here remain unexecuted locally. |
+| `./gradlew :app:lintDebug` | **Not run locally** | Requires Gradle/JDK and Android SDK. |
+| `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | Requires the Android SDK and an attached emulator/device. |
+| GitHub Actions PR run `51267985015` | **Failed on commit `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. Emulator tests were skipped. The current working tree removes the possessive apostrophe from that copy; this change still needs a fresh CI result. |
 
-No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed. The current working tree has not been validated by GitHub Actions. Do not infer success from static checks.
+No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed for the current working tree. Static source checks do not establish a successful Android build.
 
-### Earlier CI failure (not a validation of these edits)
+## Earlier CI failure (not a validation of the latest edits)
 
-GitHub Actions run `51263084214` on the earlier PR #11 commit `55830700870e3c0687e0137979d36c5204b5d076` failed at `:app:compileDebugKotlin`; emulator tests were skipped. Check run `158349590488` reported unbraced Persian string interpolations in `ActivityCatalog.kt` and a non-exhaustive `when` missing `LessonModel.AREA_GRID`. The current working tree contains intended fixes for those findings and adds `AREA_GRID` handling, but only a CI/build on the current commit can verify them.
+GitHub Actions run `51263084214` on the earlier PR #11 commit `55830700870e3c0687e0137979d36c5204b5d076` failed at `:app:compileDebugKotlin`; emulator tests were skipped. Check run `158349590488` reported unbraced Persian string interpolations in `ActivityCatalog.kt` and a non-exhaustive `when` missing `LessonModel.AREA_GRID`. The current branch contains intended fixes for those findings, but they have not yet received a successful build result.
 
 ## Static checks that passed on the current working tree
 
@@ -37,12 +38,12 @@ These checks do not compile Android resources, Kotlin, Compose, or tests.
 - `app/src/test/java/com/zarbiqo/app/domain/PracticeReadinessTest.kt`: checks the optional timer requires at least ten fact attempts, 80% accuracy, and mastery of all four foundation skills.
 - `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: updates the timer-lock expectation and adds Compose coverage for switching the strategy-choice visualization and rendering the hundreds-place explanation.
 
-Existing curriculum, skill-progress, persistence, and learner-journey tests are also present in the repository, but no test suite was run against this working tree.
+Existing curriculum, skill-progress, persistence, and learner-journey tests are also present in the repository, but no test suite has passed against these changes.
 
 ## Open checks
 
-1. Obtain JDK 17 and Android SDK 36, then run compile, unit tests, lint, and connected Android tests. Fix any failures and rerun to green.
-2. Run the same checks in CI on the exact commit containing the current edits; inspect logs/artifacts rather than extrapolating from the earlier failed run.
-3. Review screenshots and interaction on an emulator in English and Persian, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
+1. Push the apostrophe-free resource copy and rerun CI; resolve any further resource, Kotlin, unit-test, lint, or instrumentation failures.
+2. Inspect logs and screenshots for the exact fixed commit; do not reuse the earlier failed runs as proof of a fix.
+3. Review English/Persian on an emulator, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
 4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
 5. Revisit remaining product risks and platform limits in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
