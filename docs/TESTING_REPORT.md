@@ -3,7 +3,7 @@
 **Date:** 2026-12-20 (UTC)<br>
 **Branch:** `arena/ff374180-jadval-zarb` (active)<br>
 **Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** the resource-copy correction has been committed and pushed on this branch. Local Gradle is blocked because Java is not installed. The latest PR CI run failed on the previous commit; no successful or current-head CI result is available yet.
+**Status:** the resource-copy correction has passed resource compilation in CI, but the latest PR CI run then failed at Kotlin compilation. This working tree now imports the missing Compose `clickable` extension; that fix has not been rebuilt. Local Gradle is blocked because Java is not installed.
 
 ## Gradle / Android checks
 
@@ -13,7 +13,8 @@
 | `./gradlew :app:testDebugUnitTest` | **Not run locally** | Requires a JDK; the JVM unit tests added/modified here remain unexecuted locally. |
 | `./gradlew :app:lintDebug` | **Not run locally** | Requires Gradle/JDK and Android SDK. |
 | `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | Requires the Android SDK and an attached emulator/device. |
-| GitHub Actions PR run `51267985015` | **Failed on prior commit `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. Emulator tests were skipped. The following commit removes the possessive apostrophe from that copy; the corrected commit has no CI result yet. |
+| GitHub Actions PR run `51267985015` | **Failed on commit `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. A later commit removes the possessive apostrophe; the next CI run passed resource compilation. |
+| GitHub Actions PR run `51268468952` | **Failed on commit `0d1edd23be9d4f7af856705fc8b5f8f6ab1981ae`** | `:app:compileDebugKotlin` reported unresolved `clickable` in `LearningScreens.kt:283`. The current working tree adds the missing `androidx.compose.foundation.clickable` import, but there is no rerun for that import yet. Emulator tests were skipped. |
 
 No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed for the current branch. Static source checks do not establish a successful Android build.
 
@@ -42,7 +43,7 @@ Existing curriculum, skill-progress, persistence, and learner-journey tests are 
 
 ## Open checks
 
-1. Obtain a CI run on the corrected commit; resolve any further resource, Kotlin, unit-test, lint, or instrumentation failures.
+1. Push the missing Compose `clickable` import and obtain a new CI run; resolve any further Kotlin, unit-test, lint, or instrumentation failures.
 2. Inspect logs and screenshots for the exact fixed commit; do not reuse the earlier failed runs as proof of a fix.
 3. Review English/Persian on an emulator, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
 4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
