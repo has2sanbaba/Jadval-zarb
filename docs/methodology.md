@@ -42,7 +42,7 @@ The five-question diagnostic remains optional and non-graded. Untimed practice i
 
 ## Source and evidence note
 
-The Gamma article was retrieved in full through its WordPress REST API after direct article-page fetches failed: [`ways-to-multiply-easily`](https://gamamath.com/wp-json/wp/v2/posts?slug=ways-to-multiply-easily). A method-by-method comparison against the current lesson/activity implementation has **not** yet been completed, so no claim of alignment, attribution, sequencing, or verbatim reuse is made. See [Gamma source traceability](GAMMA_SOURCE_TRACEABILITY.md) for the current evidence status. The line-intersection activity is included as an optional, explicitly bounded extension; the article comparison must not be treated as its validation.
+The Persian Gamma article [`ways-to-multiply-easily`](https://gamamath.com/2026/08/15/ways-to-multiply-easily/) was compared with the current lessons, activities, math rules, and practice policy; the method-level findings are in [Gamma source traceability](GAMMA_SOURCE_TRACEABILITY.md). Several topics overlap, while sequence, place-value framing, the literal line drawing, timer policy, and app-only models differ. This establishes topic correspondence only—not source provenance, endorsement, verbatim reuse, translation fidelity, or learning validation. The optional line-intersection activity remains bounded to two-digit exploration and is not validated by the article.
 
 ## Inclusion and privacy
 
@@ -50,4 +50,4 @@ English LTR and Persian RTL copy are supplied for curriculum and activity descri
 
 ## What this methodology does not claim
 
-The implementation has not been evaluated in a classroom or controlled learning study. GitHub Actions run `51363911800` on `d630773` passed the JVM tests, lint, debug build, and instrumented UI/persistence tests on four API 35 profiles. These automated checks validate math and flows, not educational outcomes, accessibility conformance, or a universally appropriate mastery threshold; manual RTL/accessibility/API 21 review remains open. See the [testing report](TESTING_REPORT.md) and [research notes](research.md) for the exact scope and cautious external context.
+The implementation has not been evaluated in a classroom or controlled learning study. GitHub Actions run `51365794561` on `bf686a9` passed the JVM tests, lint, debug build, and instrumented UI/persistence tests on four API 35 profiles. These automated checks validate math and flows, not educational outcomes, accessibility conformance, or a universally appropriate mastery threshold; manual RTL/accessibility/API 21 review remains open. See the [testing report](TESTING_REPORT.md) and [research notes](research.md) for the exact scope and cautious external context.
