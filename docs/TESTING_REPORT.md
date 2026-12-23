@@ -3,7 +3,7 @@
 **Date:** 2026-12-20 (UTC)<br>
 **Branch:** `arena/ff374180-jadval-zarb` (active)<br>
 **Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** source, test, and documentation edits are on this branch, but the latest uncommitted resource fix has not been built. Local Gradle is blocked because Java is not installed. The most recent PR CI run failed at resource compilation; a rerun on the fixed commit is pending.
+**Status:** the resource-copy correction has been committed and pushed on this branch. Local Gradle is blocked because Java is not installed. The latest PR CI run failed on the previous commit; no successful or current-head CI result is available yet.
 
 ## Gradle / Android checks
 
@@ -13,9 +13,9 @@
 | `./gradlew :app:testDebugUnitTest` | **Not run locally** | Requires a JDK; the JVM unit tests added/modified here remain unexecuted locally. |
 | `./gradlew :app:lintDebug` | **Not run locally** | Requires Gradle/JDK and Android SDK. |
 | `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | Requires the Android SDK and an attached emulator/device. |
-| GitHub Actions PR run `51267985015` | **Failed on commit `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. Emulator tests were skipped. The current working tree removes the possessive apostrophe from that copy; this change still needs a fresh CI result. |
+| GitHub Actions PR run `51267985015` | **Failed on prior commit `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. Emulator tests were skipped. The following commit removes the possessive apostrophe from that copy; the corrected commit has no CI result yet. |
 
-No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed for the current working tree. Static source checks do not establish a successful Android build.
+No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed for the current branch. Static source checks do not establish a successful Android build.
 
 ## Earlier CI failure (not a validation of the latest edits)
 
@@ -42,7 +42,7 @@ Existing curriculum, skill-progress, persistence, and learner-journey tests are 
 
 ## Open checks
 
-1. Push the apostrophe-free resource copy and rerun CI; resolve any further resource, Kotlin, unit-test, lint, or instrumentation failures.
+1. Obtain a CI run on the corrected commit; resolve any further resource, Kotlin, unit-test, lint, or instrumentation failures.
 2. Inspect logs and screenshots for the exact fixed commit; do not reuse the earlier failed runs as proof of a fix.
 3. Review English/Persian on an emulator, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
 4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
