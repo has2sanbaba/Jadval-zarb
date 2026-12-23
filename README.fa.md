@@ -22,15 +22,15 @@
 
 ## دریافت و بررسی
 
-نسخهٔ پایدارِ کنونی، [زربی‌کو v1.0.1](https://github.com/has2sanbaba/Jadval-zarb/releases/tag/v1.0.1) است. APK امضاشده، AAB آمادهٔ فروشگاه، اطلاعات ساخت و `SHA256SUMS.txt` در انتشار رسمی GitHub قرار دارند. برای نصب مستقیم، APK را دریافت کن؛ فایل AAB برای فروشگاه برنامه است. نسخه‌های بعدی را در [صفحهٔ انتشارها](https://github.com/has2sanbaba/Jadval-zarb/releases) ببین.
+تازه‌ترین نسخهٔ پایدار را می‌توانی از [صفحهٔ آخرین انتشار GitHub](https://github.com/has2sanbaba/Jadval-zarb/releases/latest) دریافت کنی. هر انتشار شامل APK امضاشده، AAB آمادهٔ فروشگاه، اطلاعات ساخت و `SHA256SUMS.txt` است. برای نصب مستقیم، APK را بگیر؛ فایل AAB برای فروشگاه برنامه است.
 
 پس از دریافت APK و فایل `SHA256SUMS.txt`، در همان پوشه این فرمان را اجرا کن تا checksum APK بررسی شود:
 
 ```sh
-grep ' Zarbiqo-v1.0.1.apk$' SHA256SUMS.txt | sha256sum --check -
+grep -E ' Zarbiqo-v[0-9]+\.[0-9]+\.[0-9]+\.apk$' SHA256SUMS.txt | sha256sum --check -
 ```
 
-برای نسخه‌های بعدی، نام دقیق APK همان انتشار را به‌کار ببر. یادداشت‌های انتشار، checksumها و اطلاعات ساخت کنار هر نسخه قرار می‌گیرند.
+اگر AAB را هم دریافت کردی، فرمان `sha256sum --check SHA256SUMS.txt` هر دو فایل باینری را بررسی می‌کند. یادداشت‌های انتشار، checksumها و اطلاعات ساخت کنار هر نسخه قرار می‌گیرند.
 
 ## ساخت و آزمون
 
