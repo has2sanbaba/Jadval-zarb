@@ -1,9 +1,9 @@
 # Educational audit — Zarbiqo rebuild
 
 **Audit date:** 2026-12-20 (UTC)<br>
-**Repository/base:** `has2sanbaba/Jadval-zarb`, `main` at `041de7e65c9e4a9935eb5e212757a8af34297aff`<br>
-**Working branch:** `arena/a8236b25-jadval-zarb`<br>
-**Scope/evidence:** source-level review of the Kotlin/Compose, domain, persistence, resource and test trees, followed by implementation on the active branch. Runtime behavior is not claimed as verified because no Java runtime/Android SDK/emulator is installed in this workspace. The required commands and exact outcomes are in [TESTING_REPORT.md](TESTING_REPORT.md).
+**Repository/base:** `has2sanbaba/Jadval-zarb`, current branch based on `main` at `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
+**Working branch:** `arena/ff374180-jadval-zarb` (PR #12 open)<br>
+**Scope/evidence:** source-level review of the Kotlin/Compose, domain, persistence, resource and test trees, followed by hosted CI. Run `51365794561` on `bf686a9` passed JVM unit tests, lint, debug APK assembly, and connected UI/persistence tests on four API 35 emulator profiles. The current addition is documentation-only; local Gradle remains unavailable here, and API 21, physical-device, accessibility, manual visual, and classroom/outcomes review are not claimed. The method-level article comparison is recorded in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); exact CI outcomes are in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Summary
 
@@ -22,10 +22,10 @@ The six-stage progression and activity set below are now authored in `app/src/ma
 | Bottom navigation/wide-window rail, table and settings | **KEEP** | Existing route shell, adaptive navigation, 0–12/optional 0–20 table, hideable answers, row practice, and user settings remain. |
 | Existing `Fact`, table arithmetic, question formats and fact generator | **IMPROVE** | Retain fact practice and question types; add checked `Long` whole-number products, place-value terms, written rows, nine/eleven/compensation/line rules, new challenge options and math tests. Legacy fact-table bounds remain intentional. |
 | Six generic levels with one repeated four-step example lesson | **REBUILD** | The old sample template is removed from active navigation. It is replaced by six explicitly sequenced stages, 24 authored lessons, worked examples, misconceptions/corrections, unlock criteria and practice links. |
-| Short practice, diagnostic, hints/retry, flashcards, memory game | **KEEP / IMPROVE** | Keep the working low-pressure features and improve with curriculum skills, contextual explanation, a non-graded suggested starting point, review entry points and an optional post-accuracy timer. |
+| Short practice, diagnostic, hints/retry, flashcards, memory game | **KEEP / IMPROVE** | Keep the working low-pressure features and improve with curriculum skills, contextual explanation, a non-graded suggested starting point, review entry points and an optional timer gated by both foundation mastery and fact accuracy. |
 | Fact-only progress screen/mastery | **IMPROVE** | Preserve fact-level metrics and add a 24-skill ledger, explicit `NEW`/`LEARNING`/`PRACTICING`/`NEEDS_REVIEW`/`MASTERED` states, thresholds and review rules. |
 | No dedicated learning activities for the requested techniques | **REBUILD** | Add 26 launchable activity variants; each has a challenge bank, visual/explanatory model, four-answer independent check, hint, and feedback. |
-| Existing unit/instrumented tests and historical test reports | **KEEP / IMPROVE** | Keep prior coverage; add strategy, carry, decomposition, compensation, generator, skill-progress, codec, migration-preservation and activity-journey tests. Historical CI is not treated as evidence for these changes. |
+| Existing unit/instrumented tests and historical test reports | **KEEP / IMPROVE** | Keep prior coverage; add strategy, carry, decomposition, compensation, generator, skill-progress, codec, migration-preservation and activity-journey tests. CI run `51365794561` passed the unit/lint/build job and all four API 35 instrumented profiles; earlier failed runs remain documented as debugging history, not current evidence. |
 | Old generic lesson sample code as an active destination | **REMOVE** | The obsolete fixed-example path and its visual helper functions were removed from the active source; the new curriculum screens are now routed from `ZarbiqoApp`. Some unused legacy localized resource keys remain for cleanup only if future resource audits confirm they are unreferenced. |
 
 ## Six-stage instructional audit
@@ -63,10 +63,10 @@ The domain uses `Int` inputs and checked `Long` products. Fact-table persistence
 - Correct-with-hint answers support accuracy/review but do not add independent evidence sessions.
 - A wrong skill answer schedules a 15-minute revisit. Correct answers advance transparent local intervals of 1, 3, 7, 14 and 30 days; this is an app rule, not a scientific guarantee.
 - Stage unlock requires all skills in all prior stages mastered. This is transparent but demanding; learner/usability research should assess whether it is too restrictive before release.
-- The optional 60-second round is hidden until at least 10 fact attempts and 80% accuracy. It never stops a session and its speed does not affect mastery.
+- The optional 60-second round is hidden until at least 10 fact attempts at 80% accuracy and mastery of all four foundation-stage skills. It never stops a session and its speed does not affect mastery.
 
-## Article provenance and open verification
+## Article comparison and provenance limits
 
-The task supplied the method checklist; the actual Gamma article URL/content was not present in the repository or conversation context, and a read-only Dropbox search for “Gamma” returned no matches. The article therefore remains unreviewed and unverified. No provenance claim is made. Confirm the article itself before attributing techniques, sequence, examples or wording to Gamma. Current source-level math follows the supplied checklist; code/tests cannot establish article provenance or classroom efficacy.
+The full Persian Gamma article was retrieved through its WordPress REST API and compared with the current lesson/activity code; findings are summarized in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md). The comparison confirms overlap in several multiplication topics and records differences in sequencing, place-value framing, line-intersection presentation, and timed-practice policy. It establishes topic correspondence only: no claim is made that Gamma authored, inspired, endorses, or validated the app, and no wording-level or licensing assessment was performed. This source-level audit and its tests cannot establish classroom efficacy.
 
-Manual TalkBack/switch-access, large-text/contrast, API 21 physical-device, landscape/foldable/split-screen, and runtime English/Persian visual checks remain open. The current branch has no successful build/test evidence because Java/Android SDK/emulator are absent; see [TESTING_REPORT.md](TESTING_REPORT.md) for command outcomes and exact status labels.
+Manual TalkBack/switch-access, large-text/contrast, API 21 physical-device, landscape/foldable/split-screen, and runtime English/Persian visual checks remain open. Hosted API 35 checks pass on `bf686a9`; the workspace itself has no Java/Android SDK, so local Gradle was not run. The Gamma method comparison is complete but does not establish provenance or outcomes. See [TESTING_REPORT.md](TESTING_REPORT.md) and [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md) for exact evidence and limits.

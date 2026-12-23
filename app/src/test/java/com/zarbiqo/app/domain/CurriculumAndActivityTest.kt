@@ -11,6 +11,8 @@ class CurriculumAndActivityTest {
     @Test
     fun curriculumHasTheRequiredSixOrderedStagesAndFourLessonsEach() {
         assertEquals(6, CurriculumCatalog.stages.size)
+        assertEquals(24, CurriculumCatalog.lessons.size)
+        assertEquals(26, ActivityCatalog.activities.size)
         assertEquals(
             listOf(
                 "Discover multiplication",
@@ -67,6 +69,10 @@ class CurriculumAndActivityTest {
                 )
                 assertTrue(task.prompt.english.isNotBlank())
                 assertTrue(task.prompt.persian.isNotBlank())
+                assertTrue(task.hint.english.isNotBlank())
+                assertTrue(task.hint.persian.isNotBlank())
+                assertTrue(task.solution.english.isNotBlank())
+                assertTrue(task.solution.persian.isNotBlank())
             }
         }
     }
@@ -99,6 +105,60 @@ class CurriculumAndActivityTest {
         assertEquals(listOf(7L, 14L, 28L, 56L), MultiplicationEngine.doublingChain(7, 3))
         assertEquals(listOf(0, 3, 6, 9, 12), MultiplicationEngine.numberLine(3, 4))
         assertEquals(listOf(0), MultiplicationEngine.numberLine(5, 0))
+    }
+
+    @Test
+    fun requestedExamplesHaveExactProductsAndAppearInActivities() {
+        val examples = listOf(
+            Triple(7, 5, 35L),
+            Triple(24, 5, 120L),
+            Triple(7, 4, 28L),
+            Triple(3, 8, 24L),
+            Triple(9, 7, 63L),
+            Triple(34, 11, 374L),
+            Triple(57, 11, 627L),
+            Triple(12, 7, 84L),
+            Triple(14, 23, 322L),
+            Triple(19, 6, 114L),
+            Triple(29, 4, 116L),
+            Triple(21, 4, 84L),
+            Triple(7, 200, 1_400L),
+            Triple(12, 8, 96L),
+            Triple(35, 100, 3_500L),
+            Triple(12, 300, 3_600L),
+            Triple(19, 7, 133L),
+        )
+
+        assertEquals(35L, MultiplicationEngine.multiplyByFive(7))
+        assertEquals(120L, MultiplicationEngine.multiplyByFive(24))
+        assertEquals(28L, MultiplicationEngine.wholeNumberProduct(7, 4))
+        assertEquals(24L, MultiplicationEngine.wholeNumberProduct(3, 8))
+        assertEquals(63L, MultiplicationEngine.multiplyByNine(7))
+        assertEquals(374, MultiplicationEngine.multiplyByEleven(34).result)
+        assertEquals(627, MultiplicationEngine.multiplyByEleven(57).result)
+        assertEquals(84L, MultiplicationEngine.multiplyByTwelve(7))
+        assertEquals(322L, MultiplicationEngine.partialProducts(14, 23).sumOf { it.product })
+        assertEquals(114L, MultiplicationEngine.compensate(19, 6, 20).result)
+        assertEquals(116L, MultiplicationEngine.compensate(29, 4, 30).result)
+        assertEquals(84L, MultiplicationEngine.compensate(21, 4, 20).result)
+        assertEquals(1_400L, MultiplicationEngine.wholeNumberProduct(7, 200))
+        assertEquals(96L, MultiplicationEngine.multiplyByTwelve(8))
+        assertEquals(3_500L, MultiplicationEngine.wholeNumberProduct(35, 100))
+        assertEquals(3_600L, MultiplicationEngine.wholeNumberProduct(12, 300))
+        assertEquals(133L, MultiplicationEngine.compensate(19, 7, 20).result)
+
+        val activityExamples = ActivityCatalog.activities.flatMap { activity ->
+            activity.challenges.mapIndexed { index, challenge -> Triple(activity, index, challenge) }
+        }
+        examples.forEach { (first, second, expected) ->
+            assertEquals("$first × $second", expected, MultiplicationEngine.wholeNumberProduct(first, second))
+            val activityExample = activityExamples.firstOrNull { (_, _, challenge) ->
+                challenge.first == first && challenge.second == second
+            }
+            assertNotNull("$first × $second should be practised by an existing activity", activityExample)
+            val (activity, index, _) = requireNotNull(activityExample)
+            assertEquals(expected, ActivityEngine.task(activity.id, index).correctAnswer)
+        }
     }
 
     @Test

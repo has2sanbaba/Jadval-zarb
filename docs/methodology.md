@@ -38,11 +38,11 @@ Activities generate a checked product and four distinct answer choices from dete
 
 An incorrect skill response schedules a 15-minute revisit. Correct responses advance local review boxes through 1, 3, 7, 14, and 30 days. The due-first `SkillReviewPlanner` only affects the optional review path; it is not a grade. Existing fact-level progress and its codec remain intact. New skill records are additive `skill_<lesson-id>` SharedPreferences entries under the existing schema version; the explicit Delete Learning Progress action removes both fact and skill records while preserving preferences.
 
-The five-question diagnostic remains optional and non-graded. Untimed practice is the default. An optional 60-second practice round is exposed only after at least 10 recorded fact answers and at least 80% accuracy; it never auto-stops the session, imposes no penalty, and speed is not part of either mastery formula.
+The five-question diagnostic remains optional and non-graded. Untimed practice is the default. An optional 60-second practice round is exposed only after at least 10 recorded fact answers at 80% accuracy **and** mastery of every skill in the four-lesson foundation stage. It never auto-stops the session, imposes no penalty, and speed is not part of either mastery formula.
 
 ## Source and evidence note
 
-The task supplied an explicit checklist of multiplication techniques. This implementation follows that checklist. The referenced Gamma article's original URL/content was not available in the repository or conversation context; a read-only Dropbox search for “Gamma” returned no matches, and the article was not independently retrieved in this environment. This document does **not** claim that the Gamma article was verified or that its wording/examples have been reproduced verbatim. Confirm the actual source before making any provenance claim. The line-intersection activity is included only because the task explicitly marked it optional, and its mathematical scope/limitations are stated in the activity.
+The Persian Gamma article [`ways-to-multiply-easily`](https://gamamath.com/2026/08/15/ways-to-multiply-easily/) was compared with the current lessons, activities, math rules, and practice policy; the method-level findings are in [Gamma source traceability](GAMMA_SOURCE_TRACEABILITY.md). Several topics overlap, while sequence, place-value framing, the literal line drawing, timer policy, and app-only models differ. This establishes topic correspondence only—not source provenance, endorsement, verbatim reuse, translation fidelity, or learning validation. The optional line-intersection activity remains bounded to two-digit exploration and is not validated by the article.
 
 ## Inclusion and privacy
 
@@ -50,4 +50,4 @@ English LTR and Persian RTL copy are supplied for curriculum and activity descri
 
 ## What this methodology does not claim
 
-The implementation has not been evaluated in a classroom or controlled learning study. Unit/UI tests can validate math and flows, not prove educational outcomes, accessibility conformance, or a universally appropriate mastery threshold. See [Research notes](research.md) for cautious external context.
+The implementation has not been evaluated in a classroom or controlled learning study. GitHub Actions run `51365794561` on `bf686a9` passed the JVM tests, lint, debug build, and instrumented UI/persistence tests on four API 35 profiles. These automated checks validate math and flows, not educational outcomes, accessibility conformance, or a universally appropriate mastery threshold; manual RTL/accessibility/API 21 review remains open. See the [testing report](TESTING_REPORT.md) and [research notes](research.md) for the exact scope and cautious external context.

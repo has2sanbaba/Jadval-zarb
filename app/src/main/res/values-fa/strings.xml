@@ -362,12 +362,18 @@
     <string name="activity_written_algorithm_note">در هر رقم ضرب کن، هر حاصلِ جزئی را در مرتبهٔ خودش نگه دار و سپس ردیف‌ها را جمع کن.</string>
     <string name="activity_written_row">رقمِ %1$s در مرتبهٔ %2$s، ردیفِ %3$s را می‌سازد.</string>
     <string name="timed_practice_title">زمان‌سنجِ ملایم و اختیاری</string>
-    <string name="timed_practice_ready">پس از دست‌کم ۱۰ پاسخ با ۸۰٪ درستی در دسترس است. این تمرین است، نه آزمون.</string>
-    <string name="timed_practice_locked">اول تمرینِ بدون زمان‌سنج را امتحان کن. پس از دست‌کم ۱۰ پاسخ با ۸۰٪ درستی، این گزینه باز می‌شود.</string>
+    <string name="timed_practice_ready">پس از تسلط بر هر چهار درسِ پایه و پاسخ به دست‌کم ۱۰ پرسش با ۸۰٪ درستی در دسترس است. این تمرین است، نه آزمون.</string>
+    <string name="timed_practice_locked">اول پایه‌ها را یاد بگیر و بدون زمان‌سنج تمرین کن. زمان‌سنجِ اختیاری پس از تسلط بر هر چهار مهارتِ پایه و پاسخ به دست‌کم ۱۰ پرسش با ۸۰٪ درستی باز می‌شود.</string>
     <string name="timed_practice_start">یک دورِ ۶۰ثانیه‌ای را امتحان کن</string>
     <string name="timed_practice_countdown">دورِ اختیاری: %1$s ثانیه مانده است.</string>
     <string name="timed_practice_finished">زمان‌سنجِ ۶۰ثانیه‌ای تمام شد.</string>
     <string name="timed_practice_no_penalty">هر وقت خواستی ادامه بده یا تمام کن. هیچ جریمه، جدولِ امتیاز یا تسلطِ وابسته به سرعتی وجود ندارد.</string>
     <string name="progress_skills_title">یادگیری در سطحِ مهارت</string>
     <string name="progress_skill_counts">%1$s از %2$s مهارت مسلط شده · %3$s مهارت آمادهٔ مرور</string>
+    <string name="activity_hundred_groups">%1$s گروهِ %2$s صدتایی = %3$s صدتا = %4$s.</string>
+    <string name="activity_strategy_choose">یک راهبرد انتخاب کن و بررسی کن همهٔ بخش‌ها شمرده شده باشند.</string>
+    <string name="activity_strategy_split">بخش‌بندیِ یک عامل</string>
+    <string name="activity_strategy_compensation">استفاده از دهگانِ آشنا</string>
+    <string name="activity_strategy_split_note">بخش‌بندی بر پایهٔ خاصیتِ توزیعی است؛ همهٔ حاصل‌های جزئی را جمع کن.</string>
+    <string name="activity_spaced_review_tip">اکنون %1$s مهارت آمادهٔ مرور است. این فعالیت واقعیت‌های نمونه را مرور می‌کند؛ گزینهٔ مرور در کتابخانه مهارتی را که موعدش رسیده انتخاب می‌کند.</string>
 </resources>

@@ -14,10 +14,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 import com.zarbiqo.app.MainActivity
-import com.zarbiqo.app.presentation.LearningViewModel
 import com.zarbiqo.app.domain.ActivityCatalog
 import com.zarbiqo.app.domain.ActivityEngine
 import com.zarbiqo.app.domain.QuestionFormat
+import com.zarbiqo.app.presentation.LearningViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -46,18 +46,11 @@ class LearnerJourneyUiTest {
         prepareFreshEnglishLearner()
         val viewModel = learningViewModel()
 
-        composeRule.onNodeWithTag("home_primary_action").performScrollTo().performClick()
-        composeRule.onNodeWithTag("lesson_step_0").assertExists()
-        UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
-        composeRule.waitForIdle()
         composeRule.onNodeWithTag("nav_learn").performClick()
         composeRule.onNodeWithTag("lesson_start_0").performScrollTo().performClick()
-        repeat(3) { step ->
-            composeRule.onNodeWithTag("lesson_step_$step").assertExists()
-            composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
-        }
-        composeRule.onNodeWithTag("lesson_step_3").assertExists()
-        composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick()
+        composeRule.onNodeWithTag("lesson_step_0").assertExists()
+        composeRule.onNodeWithTag("lesson_activity").performScrollTo().performClick()
+        composeRule.onNodeWithTag("activity_start_equal-groups-builder").performScrollTo().performClick()
         assertEquals("equal-groups-builder", viewModel.state.value.activitySession?.activityId)
 
         val activity = requireNotNull(ActivityCatalog.get("equal-groups-builder"))
@@ -90,7 +83,7 @@ class LearnerJourneyUiTest {
         composeRule.onNodeWithText("Interactive learning activities").assertExists()
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("lesson_step_3").assertExists()
+        composeRule.onNodeWithTag("lesson_step_0").assertExists()
         viewModel.openProgress()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("progress_activities").assertExists()
@@ -98,7 +91,7 @@ class LearnerJourneyUiTest {
     }
 
     @Test
-    fun gentleTimerIsLockedUntilAccuracyThresholdAndRemainsOptional() {
+    fun gentleTimerStaysLockedUntilFoundationsAndAccuracyAreEstablished() {
         prepareFreshEnglishLearner()
         val viewModel = learningViewModel()
         composeRule.onNodeWithTag("nav_practice").performClick()
@@ -113,9 +106,9 @@ class LearnerJourneyUiTest {
         assertTrue(viewModel.state.value.progress.values.sumOf { it.correct } >= 10)
         viewModel.openPracticeHub()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("practice_start_timed").performScrollTo().assertIsEnabled().performClick()
-        assertTrue(viewModel.state.value.practiceSession?.timedStartedAtMillis != null)
-        composeRule.onNodeWithTag("timed_practice_no_penalty").assertExists()
+        composeRule.onNodeWithTag("practice_start_timed").performScrollTo().assertIsNotEnabled()
+        assertTrue("Ordinary untimed practice remains available", nodeExists("practice_start"))
+        assertTrue(viewModel.state.value.practiceSession == null)
     }
 
     @Test

@@ -97,7 +97,7 @@ object ActivityCatalog {
             "friendly-number-challenge", "Friendly Number Challenge", "چالشِ عددهای آشنا",
             "Round to a friendly ten, then add or subtract exactly the groups changed.", "عامل را به دهگانِ آشنا گرد کن و بعد دقیقاً گروه‌های اضافه یا کم‌شده را جبران کن.",
             "friendly-compensation", LessonModel.COMPENSATION,
-            listOf(19 to 6, 21 to 4, 29 to 4, 31 to 6),
+            listOf(19 to 6, 19 to 7, 21 to 4, 29 to 4, 31 to 6),
         ),
         activity(
             "area-model-architect", "Area Model Architect", "معمارِ مدلِ مساحت",
@@ -162,12 +162,12 @@ object ActivityCatalog {
         activity(
             "twelve-decomposition-lab", "Ten-and-Two Decomposition Lab", "آزمایشگاهِ بخش‌بندیِ ده‌به‌علاوه‌دو",
             "Build a twelve fact from ten groups plus two groups.", "واقعیتِ دوازده را از ده گروه و دو گروهِ دیگر بساز.",
-            "twelve-decompose", LessonModel.TWELVE_DECOMPOSE, listOf(12 to 7, 12 to 4, 12 to 9, 12 to 15),
+            "twelve-decompose", LessonModel.TWELVE_DECOMPOSE, listOf(12 to 7, 12 to 8, 12 to 4, 12 to 9, 12 to 15),
         ),
         activity(
             "hundreds-place-value-explorer", "Hundreds Place-Value Explorer", "کاوشگرِ ارزش مکانیِ صدگان",
             "Rename factors as hundreds and scale by 100 and its multiples.", "عامل‌ها را به صدتا تغییرِ نام بده و در صد و مضرب‌هایش ضرب کن.",
-            "hundred-place-value", LessonModel.PLACE_VALUE_HUNDRED, listOf(7 to 100, 7 to 200, 12 to 300, 24 to 200),
+            "hundred-place-value", LessonModel.PLACE_VALUE_HUNDRED, listOf(7 to 100, 7 to 200, 12 to 300, 24 to 200, 35 to 100),
         ),
         activity(
             "partial-products-grid", "Partial Products Grid", "جدولِ حاصل‌های جزئی",
@@ -186,7 +186,7 @@ object ActivityCatalog {
         ),
         activity(
             "spaced-review-practice", "Spaced Skill Review", "مرورِ بافاصلهٔ مهارت",
-            "Mix due skills, revisit feedback, and choose a no-pressure pace.", "مهارت‌های آمادهٔ مرور را ترکیب کن، به بازخورد برگرد و سرعتِ بی‌فشار انتخاب کن.",
+            "Practise representative earlier facts here; use the due-review action to revisit skills selected from your saved history.", "اینجا واقعیت‌های پیشین را تمرین کن؛ برای بازگشت به مهارت‌های آماده، از گزینهٔ مرورِ سابقهٔ ذخیره‌شده کمک بگیر.",
             "spaced-review", LessonModel.SPACED_REVIEW, listOf(4 to 7, 6 to 8, 12 to 7, 14 to 23),
         ),
     )
@@ -290,7 +290,7 @@ object ActivityEngine {
         return when (model) {
             LessonModel.EQUAL_GROUPS -> text("There are $a equal groups with $b objects in each. How many objects altogether?", "در هر کدام از $a گروهِ مساوی، $b چیز هست. روی‌هم چند چیز داریم؟")
             LessonModel.ARRAY_COMMUTATIVE, LessonModel.AREA_GRID -> text("An array has $a rows and $b columns. How many unit squares are there?", "آرایه‌ای $a ردیف و $b ستون دارد. چند مربعِ واحد در آن هست؟")
-            LessonModel.NUMBER_LINE -> text("Start at zero. Make $a equal jumps of $b. Where do you land?", "از صفر شروع کن و $a پرشِ مساویِ $bتایی انجام بده. به کجا می‌رسی؟")
+            LessonModel.NUMBER_LINE -> text("Start at zero. Make $a equal jumps of $b. Where do you land?", "از صفر شروع کن و $a پرشِ مساویِ ${b}تایی انجام بده. به کجا می‌رسی؟")
             LessonModel.DOUBLING -> text("Build $a × $b by doubling the previous result. What is the product?", "$a × $b را با دوبرابرکردنِ حاصلِ قبلی بساز. حاصل‌ضرب چیست؟")
             LessonModel.NINE_METHODS -> text("Find 9 × $b. Choose fingers, 10 groups minus one group, or the limited 1–9 digit pattern.", "۹ × $b را پیدا کن. از انگشتان، ده گروه منهای یک گروه یا الگوی محدودِ رقم‌های ۱ تا ۹ کمک بگیر.")
             LessonModel.ELEVEN_CARRY -> text("Find $a × 11. Add the middle digits and carry their tens when needed.", "$a × ۱۱ را پیدا کن. رقم‌های میانی را جمع کن و در صورت نیاز دهگان را منتقل کن.")
@@ -300,7 +300,7 @@ object ActivityEngine {
             LessonModel.STANDARD_ALGORITHM -> text("Use the standard written method for $a × $b. Work through each place-value row and add the partial products.", "روشِ نوشتاریِ معمول را برای $a × $b به‌کار ببر. هر ردیفِ ارزش مکانی را انجام بده و حاصل‌های جزئی را جمع کن.")
             LessonModel.STANDARD_AND_INTERSECTION -> text("Explore $a × $b with diagonal groups. Carry between place values; this extension is optional.", "$a × $b را با گروه‌های قطری کاوش کن. میانِ مرتبه‌ها انتقال بده؛ این گسترش اختیاری است.")
             LessonModel.REAL_LIFE -> text("A story has $a equal packs with $b objects in each. How many objects altogether?", "داستان $a بستهٔ مساوی دارد و در هر کدام $b چیز است. روی‌هم چند چیز داریم؟")
-            LessonModel.ZERO_ONE -> text("How many objects are in $a groups of $b? Explain what zero or one group means.", "$a گروهِ $bتایی چند چیز می‌شود؟ معنیِ صفر یا یک گروه را توضیح بده.")
+            LessonModel.ZERO_ONE -> text("How many objects are in $a groups of $b? Explain what zero or one group means.", "$a گروهِ ${b}تایی چند چیز می‌شود؟ معنیِ صفر یا یک گروه را توضیح بده.")
             LessonModel.FIVE_FROM_TEN -> text("Use $a × 10 and halve it to find $a × 5.", "از $a × ۱۰ استفاده کن و آن را نصف کن تا $a × ۵ را پیدا کنی.")
             LessonModel.PLACE_VALUE_TEN -> text("What is $a × 10? Explain what happens to the place values.", "$a × ۱۰ چند می‌شود؟ با ارزش مکانی توضیح بده چه تغییری می‌کند.")
             LessonModel.DOUBLE_TWICE -> text("Double $a, then double again to build four groups. What is $a × 4?", "$a را دوبرابر کن و دوباره دوبرابر کن تا چهار گروه بسازی. $a × ۴ چند است؟")
@@ -319,8 +319,8 @@ object ActivityEngine {
         val b = challenge.second
         return when (model) {
             LessonModel.EQUAL_GROUPS -> text("Count the same number of objects in each of the $a groups.", "در هر یک از $a گروه، تعداد یکسانی چیز را بشمار.")
-            LessonModel.ARRAY_COMMUTATIVE -> text("Count $a rows of $b, or turn the array and count $b rows of $a.", "$a ردیفِ $bتایی را بشمار؛ یا آرایه را بچرخان و $b ردیفِ $aتایی بشمار.")
-            LessonModel.NUMBER_LINE -> text("Start at zero and make $a equal jumps of $b.", "از صفر شروع کن و $a پرشِ مساویِ $bتایی انجام بده.")
+            LessonModel.ARRAY_COMMUTATIVE, LessonModel.AREA_GRID -> text("Count $a rows of $b, or turn the array and count $b rows of $a.", "$a ردیفِ ${b}تایی را بشمار؛ یا آرایه را بچرخان و $b ردیفِ ${a}تایی بشمار.")
+            LessonModel.NUMBER_LINE -> text("Start at zero and make $a equal jumps of $b.", "از صفر شروع کن و $a پرشِ مساویِ ${b}تایی انجام بده.")
             LessonModel.DOUBLING -> text("Double the whole previous amount once for ×2, twice for ×4, and three times for ×8.", "برای ×۲ یک‌بار، برای ×۴ دو بار و برای ×۸ سه بار کلِ مقدارِ قبلی را دوبرابر کن.")
             LessonModel.NINE_METHODS -> text("Try 10 × $b − $b, or use one of the two limited 1–9 patterns.", "۱۰ × $b − $b را امتحان کن، یا یکی از دو الگوی محدودِ ۱ تا ۹ را به‌کار ببر.")
             LessonModel.ELEVEN_CARRY -> text("Keep the outside digits; add the middle digits, then carry any tens from that sum.", "رقم‌های کناری را نگه دار؛ رقم‌های میانی را جمع کن و دهگانِ حاصل را منتقل کن.")
@@ -360,7 +360,7 @@ object ActivityEngine {
             }
             LessonModel.ZERO_ONE -> when {
                 a == 0 || b == 0 -> text("A zero factor means the product is zero: $a × $b = 0.", "عاملِ صفر، حاصل را صفر می‌کند: $a × $b = ۰.")
-                a == 1 -> text("There is one group of $b, so 1 × $b = $answer.", "یک گروهِ $bتایی داریم؛ پس ۱ × $b = $answer.")
+                a == 1 -> text("There is one group of $b, so 1 × $b = $answer.", "یک گروهِ ${b}تایی داریم؛ پس ۱ × $b = $answer.")
                 b == 1 -> text("Each of the $a groups has one object, so $a × 1 = $answer.", "در هر یک از $a گروه، یک چیز هست؛ پس $a × ۱ = $answer.")
                 else -> text("$a × $b = $answer. Count the equal groups to check.", "$a × $b = $answer. برای بررسی، گروه‌های مساوی را بشمار.")
             }
@@ -385,7 +385,14 @@ object ActivityEngine {
                 text("$a × $b = $decomposition = $answer. Add every partial product.", "$a × $b = $decomposition = $answer. همهٔ حاصل‌های جزئی را جمع کن.")
             }
             LessonModel.TWELVE_DECOMPOSE -> text("12 × $b = (10 × $b) + (2 × $b) = ${b * 10} + ${b * 2} = $answer.", "۱۲ × $b = (۱۰ × $b) + (۲ × $b) = ${b * 10} + ${b * 2} = $answer.")
-            LessonModel.PLACE_VALUE_HUNDRED -> text("$a × $b = $a groups of $b; the place-value groups combine to $answer.", "$a × $b = $a گروهِ $bتایی؛ گروه‌های ارزش مکانی با هم $answer می‌شوند.")
+            LessonModel.PLACE_VALUE_HUNDRED -> {
+                val hundredsPerGroup = b / 100
+                val totalHundreds = MultiplicationEngine.wholeNumberProduct(a, hundredsPerGroup)
+                text(
+                    "$a × $b = $a groups of ${hundredsPerGroup} hundreds = ${totalHundreds} hundreds = $answer.",
+                    "$a × $b = $a گروهِ ${hundredsPerGroup} صدتایی = ${totalHundreds} صدتا = $answer.",
+                )
+            }
             LessonModel.FACT_FAMILY -> text("$a × $b = $answer, so $answer ÷ $a = $b and $answer ÷ $b = $a.", "$a × $b = $answer؛ پس $answer ÷ $a = $b و $answer ÷ $b = $a.")
             LessonModel.COMPENSATION -> {
                 val friendly = nearestTen(a)
@@ -414,8 +421,8 @@ object ActivityEngine {
                 text("$a × $b = $rowText = $answer. Keep each row aligned by place value.", "$a × $b = $rowText = $answer. هر ردیف را با ارزش مکانیِ درست هم‌تراز نگه دار.")
             }
             LessonModel.STANDARD_AND_INTERSECTION -> text("The place-value groups, including any carries, combine to $answer. This optional two-digit picture is not a general large-number shortcut.", "گروه‌های ارزش مکانی، همراه با انتقال‌ها، $answer می‌شوند. این تصویرِ دورقمیِ اختیاری میان‌بُری برای هر عددِ بزرگ نیست.")
-            LessonModel.NUMBER_LINE -> text("$a jumps of $b land on $answer: ${MultiplicationEngine.numberLine(b, a).joinToString(", ")}.", "$a پرشِ $bتایی به $answer می‌رسد: ${MultiplicationEngine.numberLine(b, a).joinToString("، ")}.")
-            else -> text("$a groups of $b make $answer. The visual and equation describe the same total.", "$a گروهِ $bتایی $answer می‌شود. شکل و عبارت، همان تعداد کل را نشان می‌دهند.")
+            LessonModel.NUMBER_LINE -> text("$a jumps of $b land on $answer: ${MultiplicationEngine.numberLine(b, a).joinToString(", ")}.", "$a پرشِ ${b}تایی به $answer می‌رسد: ${MultiplicationEngine.numberLine(b, a).joinToString("، ")}.")
+            else -> text("$a groups of $b make $answer. The visual and equation describe the same total.", "$a گروهِ ${b}تایی $answer می‌شود. شکل و عبارت، همان تعداد کل را نشان می‌دهند.")
         }
     }
 

@@ -12,7 +12,7 @@ Zarbiqo is an offline-first Android learning app that helps learners understand 
 - Bilingual, worked lessons and 26 functional activity variations, including Equal Groups Builder, Array Architect, Number-Line Explorer, Double/Doubling labs, the three bounded ×9 views, Eleven Builder with carries, decomposition, compensation, partial products, area boxes, the written algorithm, an optional two-digit line-intersection exploration, and real-life problems.
 - Concept-first instruction for equal groups, commutativity, arrays/area, zero/one, place value ×10/×100, ×5 from tens and halving, doubling ×2/×4/×8, ×11 carrying, ×12 decomposition, fact families, and multiplication/division.
 - An interactive multiplication table (0–12 by default; optionally 0–20) with hideable answers, fact status, and one-tap practice by row.
-- Untimed practice with mixed, multiple-choice, direct-answer, missing-factor, true/false, and everyday-problem questions. An optional 60-second round appears only after 10 recorded answers at 80% accuracy; it never stops practice or counts speed as mastery.
+- Untimed practice with mixed, multiple-choice, direct-answer, missing-factor, true/false, and everyday-problem questions. An optional 60-second round appears only after at least 10 recorded fact answers at 80% accuracy and mastery of all four foundation skills; it never stops practice or counts speed as mastery.
 - Immediate, misconception-aware feedback, hints, retry/continue choices, and an optional five-question learning check.
 - Flashcards, a memory-match game, skill- and fact-level progress, and local review scheduling. Mastery and review rules are displayed to learners; intervals are transparent product rules, not claims of a universally optimal schedule.
 - Language, number style, focused/friendly presentation, system/light/dark appearance, and local history deletion.
@@ -48,6 +48,7 @@ The last command needs an attached emulator or device. Android CI runs build, li
 ## Documentation
 
 - [Educational audit](docs/EDUCATIONAL_AUDIT.md) · [Implementation plan](docs/IMPLEMENTATION_PLAN.md) · [Current testing report](docs/TESTING_REPORT.md)
+- [Gamma source traceability](docs/GAMMA_SOURCE_TRACEABILITY.md) · [Known limitations](docs/KNOWN_LIMITATIONS.md)
 - [Architecture](docs/architecture.md) · [فارسی](docs/architecture.fa.md)
 - [Learning methodology](docs/methodology.md) · [فارسی](docs/methodology.fa.md)
 - [Research notes and references](docs/research.md) · [فارسی](docs/research.fa.md)

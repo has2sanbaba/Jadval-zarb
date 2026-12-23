@@ -81,7 +81,7 @@ class SkillProgressTest {
 
     @Test
     fun timestampAndCounterOverflowAreRejectedWithoutWrapping() {
-        assertThrows<ArithmeticException> {
+        assertThrows(ArithmeticException::class.java) {
             SkillProgress().recordAttempt(wasCorrect = true, usedHint = false, nowMillis = Long.MAX_VALUE)
         }
         val maxed = SkillProgress(
@@ -89,7 +89,7 @@ class SkillProgressTest {
             correct = Int.MAX_VALUE,
             successfulSessions = Int.MAX_VALUE,
         )
-        assertThrows<ArithmeticException> {
+        assertThrows(ArithmeticException::class.java) {
             maxed.recordAttempt(wasCorrect = true, usedHint = false, nowMillis = 1_000L)
         }
     }
