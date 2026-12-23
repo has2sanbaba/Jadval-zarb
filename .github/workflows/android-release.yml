@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Annotated release tag to create or safely resume from main
+        description: New annotated release tag matching app/build.gradle.kts; published tags are safe no-ops
         required: true
-        default: v1.0.1
         type: string
 
 permissions:
@@ -479,7 +478,7 @@ jobs:
 
           **Play. Practice. Master.**
 
-          Zarbiqo is an offline-first multiplication learning app with English and Persian interfaces, an interactive table, visual lessons, untimed practice, flashcards, a memory game, and local review.
+          Zarbiqo is an offline-first multiplication learning app with English and Persian interfaces, an interactive table, six stages with 24 bilingual lessons and 26 activities, visual models, skill-based mastery, and local spaced review. Timed practice is optional and readiness-gated; speed does not count toward mastery.
 
           Download the signed APK for direct installation or the signed AAB for app-store distribution. See the attached SHA-256 checksums and build information.
 
@@ -487,7 +486,7 @@ jobs:
 
           **بازی کن، تمرین کن، مسلط شو.**
 
-          زربی‌کو برنامه‌ای آفلاین‌محور برای یادگیری ضرب است؛ با رابط فارسی و انگلیسی، جدول تعاملی، درس‌های دیداری، تمرین بدون زمان‌سنج، کارت مرور، بازی جورکردن و مرور محلی.
+          زربی‌کو برنامه‌ای آفلاین‌محور برای یادگیری ضرب است؛ با رابط فارسی و انگلیسی، جدول تعاملی، شش مرحله با ۲۴ درس دوزبانه و ۲۶ فعالیت، مدل‌های دیداری، تسلطِ مبتنی بر مهارت و مرور محلیِ بافاصله. تمرین زمان‌دار اختیاری و مشروط به آمادگی است؛ سرعت در تسلط حساب نمی‌شود.
 
           APK امضاشده برای نصب مستقیم و AAB امضاشده برای توزیع فروشگاهی است. checksumهای SHA-256 و اطلاعات ساخت نیز پیوست شده‌اند.
           EOF

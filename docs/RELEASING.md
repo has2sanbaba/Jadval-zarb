@@ -4,11 +4,14 @@
 
 - Application ID / namespace: `com.zarbiqo.app`
 - Existing annotated tag: `v1.0.0` (`versionCode` 1), pointing to the original source commit `93f34c6199b83f3459defcfea790e8d3a6dda811`
+- Current source version on this branch: `v1.0.2` (`versionCode` 3), prepared as the next release candidate; **not published yet**
 - Current stable release: `v1.0.1` (`versionCode` 2), published with signed APK/AAB and verification assets
 - Minimum Android: API 21; compile/target SDK: API 36
 - JDK: 17; Gradle wrapper: 8.13; Android Gradle Plugin: 8.13.2
 
-Release version and `versionCode` are defined in `app/build.gradle.kts`. Do not move, overwrite, or republish v1.0.0 as part of this patch. v1.0.1 is already published; do not rebuild or republish its tag. For any later release, update both version values, run the complete verification workflow, and ensure the version name matches the tag.
+Release version and `versionCode` are defined in `app/build.gradle.kts`. Do not move, overwrite, or republish v1.0.0 as part of this patch. v1.0.1 is already published; do not rebuild or republish its tag. The next candidate on this branch is v1.0.2 (`versionCode` 3), but it is not public until the change is merged to `main` and the release workflow completes. For later releases, update both version values, run the complete verification workflow, and ensure the version name matches the tag.
+
+Manual release dispatches must run from `main` and specify a new `vMAJOR.MINOR.PATCH` tag that matches `versionName`. The tag input has no stale default. If the requested tag already has a published GitHub Release, preflight reports a successful no-op and skips test/build/smoke/publication jobs to protect the existing release and assets.
 
 ## Required signing secrets
 
