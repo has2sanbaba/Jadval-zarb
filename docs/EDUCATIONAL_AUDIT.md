@@ -2,8 +2,8 @@
 
 **Audit date:** 2026-12-20 (UTC)<br>
 **Repository/base:** `has2sanbaba/Jadval-zarb`, current branch based on `main` at `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Working branch:** `arena/ff374180-jadval-zarb` (active)<br>
-**Scope/evidence:** source-level review of the Kotlin/Compose, domain, persistence, resource and test trees, followed by implementation on the active branch. Runtime behavior is not claimed as verified because no Java runtime/Android SDK/emulator is installed in this workspace. The required commands and exact outcomes are in [TESTING_REPORT.md](TESTING_REPORT.md).
+**Working branch:** `arena/ff374180-jadval-zarb` (PR #12 open)<br>
+**Scope/evidence:** source-level review of the Kotlin/Compose, domain, persistence, resource and test trees, followed by implementation and hosted CI. Run `51363911800` passed JVM unit tests, lint, debug APK assembly, and connected UI/persistence tests on four API 35 emulator profiles. Local Gradle remains unavailable here; API 21, physical-device, accessibility, manual visual, and classroom/outcomes review are not claimed. Exact outcomes are in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Summary
 
@@ -25,7 +25,7 @@ The six-stage progression and activity set below are now authored in `app/src/ma
 | Short practice, diagnostic, hints/retry, flashcards, memory game | **KEEP / IMPROVE** | Keep the working low-pressure features and improve with curriculum skills, contextual explanation, a non-graded suggested starting point, review entry points and an optional timer gated by both foundation mastery and fact accuracy. |
 | Fact-only progress screen/mastery | **IMPROVE** | Preserve fact-level metrics and add a 24-skill ledger, explicit `NEW`/`LEARNING`/`PRACTICING`/`NEEDS_REVIEW`/`MASTERED` states, thresholds and review rules. |
 | No dedicated learning activities for the requested techniques | **REBUILD** | Add 26 launchable activity variants; each has a challenge bank, visual/explanatory model, four-answer independent check, hint, and feedback. |
-| Existing unit/instrumented tests and historical test reports | **KEEP / IMPROVE** | Keep prior coverage; add strategy, carry, decomposition, compensation, generator, skill-progress, codec, migration-preservation and activity-journey tests. Historical CI is not treated as evidence for these changes. |
+| Existing unit/instrumented tests and historical test reports | **KEEP / IMPROVE** | Keep prior coverage; add strategy, carry, decomposition, compensation, generator, skill-progress, codec, migration-preservation and activity-journey tests. The latest CI run passes the unit/lint/build job and all four API 35 instrumented profiles; earlier failed runs remain documented as debugging history, not current evidence. |
 | Old generic lesson sample code as an active destination | **REMOVE** | The obsolete fixed-example path and its visual helper functions were removed from the active source; the new curriculum screens are now routed from `ZarbiqoApp`. Some unused legacy localized resource keys remain for cleanup only if future resource audits confirm they are unreferenced. |
 
 ## Six-stage instructional audit
@@ -69,4 +69,4 @@ The domain uses `Int` inputs and checked `Long` products. Fact-table persistence
 
 The full Persian Gamma article was retrieved through its WordPress REST API after direct article-page fetches failed: [`ways-to-multiply-easily`](https://gamamath.com/wp-json/wp/v2/posts?slug=ways-to-multiply-easily). A method-by-method comparison with the current lesson/activity code is **still pending**; no alignment, attribution, sequencing, or verbatim-reuse claim is made. The source and an explicit pending-comparison checklist are recorded in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md). This source-level audit and its tests cannot establish article provenance beyond the recorded retrieval or classroom efficacy.
 
-Manual TalkBack/switch-access, large-text/contrast, API 21 physical-device, landscape/foldable/split-screen, and runtime English/Persian visual checks remain open. The current branch has no successful build/test evidence because Java/Android SDK/emulator are absent; see [TESTING_REPORT.md](TESTING_REPORT.md) for command outcomes and exact status labels.
+Manual TalkBack/switch-access, large-text/contrast, API 21 physical-device, landscape/foldable/split-screen, and runtime English/Persian visual checks remain open. Hosted API 35 checks pass on `d630773`; the workspace itself has no Java/Android SDK, so local Gradle was not run. See [TESTING_REPORT.md](TESTING_REPORT.md) for exact statuses and limitations.

@@ -1,18 +1,18 @@
 # Current branch — verification report
 
 **Date:** 2026-12-20 (UTC)<br>
-**Branch:** `arena/ff374180-jadval-zarb` (active)<br>
+**Branch:** `arena/ff374180-jadval-zarb` (PR #12 open, ready for review)<br>
 **Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** GitHub CI on `867e5f4` passed JVM unit tests, lint, and debug APK assembly, but failed while compiling instrumented tests because `assertTextContains` was still needed by the hundreds-place UI test. The current working tree restores that import. The strategy-equation semantics assertion has not yet reached runtime. Local Gradle is blocked because Java is not installed.
+**Status:** GitHub Actions run `51363911800` on `d630773` passed JVM unit tests, lint, debug APK assembly, and the connected UI/persistence suite on all four API 35 emulator profiles. Local Gradle is blocked because Java is not installed; no API 21 or physical-device review is claimed.
 
 ## Gradle / Android checks
 
 | Check | Local result | Latest hosted evidence |
 | --- | --- | --- |
-| `./gradlew :app:compileDebugKotlin` | **Not run locally** | `java -version` reports `java: command not found`; main Kotlin compilation succeeded in CI run `51362581645` on `867e5f4`. |
-| `./gradlew :app:testDebugUnitTest` | **Not run locally** | The JVM unit suite passed in CI run `51362581645` on `867e5f4`. |
-| `./gradlew :app:lintDebug` | **Not run locally** | Lint passed in CI run `51362581645` on `867e5f4`. |
-| `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | CI run `51362581645` failed at `:app:compileDebugAndroidTestKotlin` in all four profiles because `ActivityModelUiTest.kt` still uses `assertTextContains` for the hundreds label after that import was removed. The current working tree restores the import; its strategy-equation semantics assertion has not reached runtime. |
+| `./gradlew :app:compileDebugKotlin` | **Not run locally** | `java -version` reports `java: command not found`; compilation passed in CI run `51363911800` on `d630773`. |
+| `./gradlew :app:testDebugUnitTest` | **Not run locally** | The JVM unit suite passed in CI run `51363911800` on `d630773`. |
+| `./gradlew :app:lintDebug` | **Not run locally** | Lint passed in CI run `51363911800` on `d630773`. |
+| `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | All instrumented tests passed in CI run `51363911800` on API 35 profiles `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet`. |
 
 Recent CI history:
 
@@ -23,9 +23,10 @@ Recent CI history:
 | `51269086299` | **Failed on `53e374c8fdb1bf2fed7b8c9c8714e0c4b80f16e0`** | `:app:lintDebug` reported `StringFormatInvalid` for the literal `80%` in `curriculum_mastery_rule` (`strings.xml:294`). The next commit sets `formatted="false"` on the three English no-placeholder strings that contain literal percentages. |
 | `51269475155` | **Build/unit/lint passed; API 35 instrumentation failed on `5586064be7f6741acc8a06b31fcd5edaebe07bfb`** | `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` completed successfully. All four emulator profiles failed on Compose tests: two tests called `setContent` on `MainActivity` after it had already installed app content, and the learner-journey test expected the equal-groups activity from stage 0 step 3 (that step is the area-grid lesson). The next commit moves isolated visual tests to `createComposeRule()` and explicitly opens equal-groups from the activity library. |
 | `51271007744` | **Build/unit/lint passed; API 35 instrumentation failed on `177ae8f9d2f3ad1f40a0cff571af576e0c9523fa`** | All four API 35 profiles completed 19 tests with one failure each: `strategyChoiceCanSwitchBetweenDistributiveAndCompensationModels` could not match the exact split-equation substring. The next commit compares rendered semantics before and after switching strategies. |
-| `51362581645` | **Build/unit/lint passed; instrumented-test compilation failed on `867e5f42ae7a62e21ad4e4fa3352208ceeab678c`** | All four API 35 jobs failed at `:app:compileDebugAndroidTestKotlin`: the import for `assertTextContains` had been removed although the hundreds-place UI assertion still uses it. The current working tree restores the import; no new run has validated it. |
+| `51362581645` | **Build/unit/lint passed; instrumented-test compilation failed on `867e5f42ae7a62e21ad4e4fa3352208ceeab678c`** | All four API 35 jobs failed at `:app:compileDebugAndroidTestKotlin`: the import for `assertTextContains` had been removed although the hundreds-place UI assertion still uses it. Commit `d630773` restored the import; the next run passed. |
+| `51363911800` | **Passed on `d6307738d0b5ea362665ea69beb0bf3facb476ac`** | JVM unit tests, lint, debug APK assembly, and connected instrumented tests all passed on the four API 35 emulator profiles. |
 
-The latest CI run (`867e5f4`) passed JVM unit tests, lint, and debug APK assembly, but its instrumented-test compilation failed on a missing `assertTextContains` import that is restored in the current working tree. The semantic equation assertion has not yet been executed. Instrumented tests have not passed on this branch, and no successful end-to-end emulator run is claimed. Static source checks do not establish a successful Android build.
+The latest CI run (`51363911800` on `d630773`) passed JVM unit tests, lint, debug APK assembly, and all API 35 instrumented tests. These hosted checks validate the current branch commit; local Gradle and API 21/physical-device testing remain unavailable. Static source checks are supplemental, not a substitute for those platform checks.
 
 ## Earlier CI failure (not a validation of the latest edits)
 
@@ -49,12 +50,11 @@ These checks do not compile Android resources, Kotlin, Compose, or tests.
 - `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/ActivityModelUiTest.kt`: checks strategy switching and that the hundreds-per-group label and total render. The previous version incorrectly called `setContent` on the already-populated `MainActivity`; these tests now use the Compose test host.
 - `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: updates the timer-lock expectation and follows the learning-path/activity-library route to the equal-groups activity rather than assuming the fourth lesson opens it.
 
-The JVM unit suite passed in CI run `51362581645`. In the prior run (`51271007744`), all four API 35 profiles completed 19 instrumented tests with one strategy-choice text-matcher failure each. The latest run failed earlier, at instrumented-test compilation, due to the missing `assertTextContains` import; the current restored-import and semantic before/after assertion have not yet been verified.
+The JVM unit suite and the full instrumented suite passed in CI run `51363911800` on all four API 35 profiles, including the strategy-choice semantics-change and hundreds-place-label assertions.
 
 ## Open checks
 
-1. Push the restored `assertTextContains` import and obtain a new CI run; then check whether the semantic equation assertion passes.
-2. Inspect logs and screenshots for the exact fixed commit; do not reuse the earlier failed runs as proof of a fix.
-3. Review English/Persian on an emulator, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
-4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
-5. Revisit remaining product risks and platform limits in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+1. Review the passing run's uploaded screenshots and reports if available; do not infer visual quality from test success alone.
+2. Manually review English/Persian on devices, including RTL, large text, compact/wide layouts, accessibility services, and API 21 compatibility.
+3. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
+4. Revisit remaining product risks and platform limits in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).

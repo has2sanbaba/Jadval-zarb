@@ -50,4 +50,4 @@ English LTR and Persian RTL copy are supplied for curriculum and activity descri
 
 ## What this methodology does not claim
 
-The implementation has not been evaluated in a classroom or controlled learning study. Unit/UI tests can validate math and flows, not prove educational outcomes, accessibility conformance, or a universally appropriate mastery threshold. See [Research notes](research.md) for cautious external context.
+The implementation has not been evaluated in a classroom or controlled learning study. GitHub Actions run `51363911800` on `d630773` passed the JVM tests, lint, debug build, and instrumented UI/persistence tests on four API 35 profiles. These automated checks validate math and flows, not educational outcomes, accessibility conformance, or a universally appropriate mastery threshold; manual RTL/accessibility/API 21 review remains open. See the [testing report](TESTING_REPORT.md) and [research notes](research.md) for the exact scope and cautious external context.
