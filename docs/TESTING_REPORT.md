@@ -3,16 +3,16 @@
 **Date:** 2026-12-20 (UTC)<br>
 **Branch:** `arena/ff374180-jadval-zarb` (active)<br>
 **Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** on `5586064`, GitHub CI passed the JVM unit tests, lint, and debug APK build. All four API 35 emulator profiles then failed in the Compose UI suite on three test issues. The current working tree fixes the activity-selection expectation and moves isolated composable tests to a Compose test host; those fixes still need a CI rerun. Local Gradle is blocked because Java is not installed.
+**Status:** GitHub CI on `177ae8f` passed the JVM unit tests, lint, and debug APK build. All four API 35 emulator profiles completed the Compose suite with one remaining failure: the strategy-choice test's exact equation-text matcher did not find its expected substring. The current working tree compares the rendered semantics before and after strategy selection instead; this adjustment needs a CI rerun. Local Gradle is blocked because Java is not installed.
 
 ## Gradle / Android checks
 
 | Check | Local result | Latest hosted evidence |
 | --- | --- | --- |
-| `./gradlew :app:compileDebugKotlin` | **Not run locally** | `java -version` reports `java: command not found`; main Kotlin compilation succeeded in CI run `51269475155` on `5586064`. The follow-up test-source edits in this working tree have not been built. |
-| `./gradlew :app:testDebugUnitTest` | **Not run locally** | The JVM unit suite passed in CI run `51269475155` on `5586064`; the current uncommitted edits only affect instrumented tests and documentation. |
-| `./gradlew :app:lintDebug` | **Not run locally** | Lint passed in CI run `51269475155` on `5586064`; no lint result exists for the current edits. |
-| `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | CI run `51269475155` failed in all four API 35 profiles on three Compose UI test issues. The working tree corrects them, but no rerun is available yet. |
+| `./gradlew :app:compileDebugKotlin` | **Not run locally** | `java -version` reports `java: command not found`; main Kotlin compilation succeeded in CI run `51271007744` on `177ae8f`. The current instrumented-test assertion edit has not been compiled yet. |
+| `./gradlew :app:testDebugUnitTest` | **Not run locally** | The JVM unit suite passed in CI run `51271007744` on `177ae8f`; the current edit only changes an instrumented UI test and documentation. |
+| `./gradlew :app:lintDebug` | **Not run locally** | Lint passed in CI run `51271007744` on `177ae8f`; no lint result exists for the current edits. |
+| `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | CI run `51271007744` failed on one strategy-choice text assertion in all four API 35 profiles. The working tree now compares the rendered equation semantics before and after selection; this has not been rerun. |
 
 Recent CI history:
 
@@ -21,9 +21,10 @@ Recent CI history:
 | `51267985015` | **Failed on `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. A later commit removes the possessive apostrophe; the next CI run passed resource compilation. |
 | `51268468952` | **Failed on `0d1edd23be9d4f7af856705fc8b5f8f6ab1981ae`** | Main Kotlin compilation exposed unresolved `clickable` in `LearningScreens.kt:283`; after that import fix, `:app:compileDebugUnitTestKotlin` failed on generic `assertThrows` calls in `SkillProgressTest.kt:84,92`. A later commit fixes both issues; the next run moved on to lint. Emulator tests were skipped. |
 | `51269086299` | **Failed on `53e374c8fdb1bf2fed7b8c9c8714e0c4b80f16e0`** | `:app:lintDebug` reported `StringFormatInvalid` for the literal `80%` in `curriculum_mastery_rule` (`strings.xml:294`). The next commit sets `formatted="false"` on the three English no-placeholder strings that contain literal percentages. |
-| `51269475155` | **Build/unit/lint passed; API 35 instrumentation failed on `5586064be7f6741acc8a06b31fcd5edaebe07bfb`** | `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` completed successfully. All four emulator profiles failed on Compose tests: two tests called `setContent` on `MainActivity` after it had already installed app content, and the learner-journey test expected the equal-groups activity from stage 0 step 3 (that step is the area-grid lesson). The working tree moves the standalone visual tests to `createComposeRule()` and explicitly opens equal-groups from the activity library; no rerun has validated these changes yet. |
+| `51269475155` | **Build/unit/lint passed; API 35 instrumentation failed on `5586064be7f6741acc8a06b31fcd5edaebe07bfb`** | `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` completed successfully. All four emulator profiles failed on Compose tests: two tests called `setContent` on `MainActivity` after it had already installed app content, and the learner-journey test expected the equal-groups activity from stage 0 step 3 (that step is the area-grid lesson). The next commit moves isolated visual tests to `createComposeRule()` and explicitly opens equal-groups from the activity library. |
+| `51271007744` | **Build/unit/lint passed; API 35 instrumentation failed on `177ae8f9d2f3ad1f40a0cff571af576e0c9523fa`** | All four API 35 profiles completed 19 tests with one failure each: `strategyChoiceCanSwitchBetweenDistributiveAndCompensationModels` could not match the exact split-equation substring. The current working tree compares the equation's semantics before and after switching strategies rather than asserting the hard-coded substring; no rerun has validated that test change yet. |
 
-The latest CI baseline (`5586064`) passed JVM unit tests, lint, and the debug APK build; the current follow-up UI-test edits have not yet been compiled or run. Instrumented tests have not passed on this branch, and no successful end-to-end emulator run is claimed. Static source checks do not establish a successful Android build.
+The latest CI baseline (`177ae8f`) passed JVM unit tests, lint, and the debug APK build; the current follow-up instrumented-test assertion change has not yet been compiled or run. Instrumented tests have not passed on this branch, and no successful end-to-end emulator run is claimed. Static source checks do not establish a successful Android build.
 
 ## Earlier CI failure (not a validation of the latest edits)
 
@@ -47,11 +48,11 @@ These checks do not compile Android resources, Kotlin, Compose, or tests.
 - `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/ActivityModelUiTest.kt`: checks strategy switching and that the hundreds-per-group label and total render. The previous version incorrectly called `setContent` on the already-populated `MainActivity`; these tests now use the Compose test host.
 - `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: updates the timer-lock expectation and follows the learning-path/activity-library route to the equal-groups activity rather than assuming the fourth lesson opens it.
 
-The JVM unit suite passed in CI run `51269475155`. The instrumented suite was attempted on all four API 35 profiles, but failed on the three UI-test issues described above. The current follow-up corrections have not yet run in CI.
+The JVM unit suite passed in CI run `51271007744`. All four API 35 profiles completed 19 instrumented tests with one failure each: the strategy-choice UI test could not match a hard-coded substring in the rendered equation. The current semantic before/after assertion has not yet run in CI.
 
 ## Open checks
 
-1. Push the current UI-test corrections and obtain a new CI run; resolve any further instrumentation failures.
+1. Push the current semantic equation assertion and obtain a new CI run; resolve any further instrumentation failures.
 2. Inspect logs and screenshots for the exact fixed commit; do not reuse the earlier failed runs as proof of a fix.
 3. Review English/Persian on an emulator, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
 4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.

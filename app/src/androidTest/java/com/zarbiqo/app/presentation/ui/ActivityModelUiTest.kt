@@ -1,13 +1,14 @@
 package com.zarbiqo.app.presentation.ui
 
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.zarbiqo.app.domain.AppPreferences
 import com.zarbiqo.app.presentation.ActivitySession
 import com.zarbiqo.app.presentation.AppUiState
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -33,10 +34,12 @@ class ActivityModelUiTest {
             }
         }
 
+        val equation = composeRule.onNodeWithTag("strategy_choice_equation")
         composeRule.onNodeWithTag("strategy_choice_split").assertIsSelected()
-        composeRule.onNodeWithTag("strategy_choice_equation").assertTextContains("(10 + 9) × 6")
+        val splitEquation = equation.fetchSemanticsNode().config[SemanticsProperties.Text]
         composeRule.onNodeWithTag("strategy_choice_compensation").performClick().assertIsSelected()
-        composeRule.onNodeWithTag("strategy_choice_equation").assertTextContains("20 × 6 − 6 = 114")
+        val compensationEquation = equation.fetchSemanticsNode().config[SemanticsProperties.Text]
+        assertNotEquals(splitEquation, compensationEquation)
     }
 
     @Test

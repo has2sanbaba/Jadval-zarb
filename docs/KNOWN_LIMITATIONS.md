@@ -2,13 +2,13 @@
 
 **Branch:** `arena/ff374180-jadval-zarb` (active)<br>
 **Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** the latest hosted run passed JVM unit tests, lint, and debug APK assembly but failed instrumented UI tests. The current follow-up UI-test corrections are not yet verified; see [TESTING_REPORT.md](TESTING_REPORT.md).
+**Status:** the latest hosted run on `177ae8f` passed JVM unit tests, lint, and debug APK assembly, but failed one strategy-choice assertion on all API 35 emulator profiles. The current semantics-comparison test adjustment is not yet verified; see [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Build and runtime evidence
 
 - The workspace has no `java` executable; local Gradle cannot reach the build. Android SDK/`adb`/emulator checks are also unavailable here.
-- GitHub CI run `51263084214` on the earlier PR #11 head failed at `:app:compileDebugKotlin` before the Kotlin fixes in this working tree; its annotations identified string interpolation and an exhaustive-`when` issue in `ActivityCatalog.kt`. PR CI run `51267985015` on commit `05d55cd` failed at `:app:mergeDebugResources` while flattening the new `activity_spaced_review_tip` string because of an invalid escape; a following commit removed its possessive apostrophe, and the next run passed resource compilation. PR CI run `51268468952` on commit `0d1edd2` exposed an unresolved `clickable` reference in `LearningScreens.kt:283`; after adding that import, the same run failed at `:app:compileDebugUnitTestKotlin` because `SkillProgressTest.kt` passed a type argument to JUnit's `assertThrows` instead of its exception-class argument. PR CI run `51269086299` on commit `53e374c` reached `:app:lintDebug` and failed on a literal `80%` in `curriculum_mastery_rule`. Commit `5586064` marked the three English no-placeholder percentage strings `formatted="false"`; CI run `51269475155` then passed JVM unit tests, lint, and debug APK assembly. Its four API 35 emulator jobs failed because isolated composable tests tried to replace `MainActivity`'s existing content, and the learner journey selected the wrong lesson/activity pairing. The current working tree switches the isolated tests to `createComposeRule()` and navigates to equal-groups explicitly, but those corrections still need a CI run.
-- CI passed JVM unit tests, resource compilation, lint, and debug APK assembly on `5586064`. The current Compose-test source corrections are not yet verified, and no full instrumented run has passed. Static source inspection is not a substitute for a successful Gradle run.
+- GitHub CI run `51263084214` on the earlier PR #11 head failed at `:app:compileDebugKotlin`; its annotations identified string interpolation and an exhaustive-`when` issue in `ActivityCatalog.kt`. Later CI runs exposed and fixed an invalid escape in `activity_spaced_review_tip` (`51267985015`), a missing Compose `clickable` import and invalid JUnit `assertThrows` calls (`51268468952`), and literal percent formatting in English UI strings (`51269086299`). CI run `51269475155` passed unit tests, lint, and debug assembly, then found isolated Compose tests incorrectly replacing `MainActivity` content and a journey test selecting the wrong lesson activity. Run `51271007744` passed unit tests, lint, and debug assembly on `177ae8f`, and completed the emulator suite with one failure per profile: the strategy-choice UI test could not match its exact expected equation substring. The current working tree captures the equation's rendered semantics before and after switching strategies and asserts that the output changes; this adjustment still needs CI validation.
+- CI passed JVM unit tests, resource compilation, lint, and debug APK assembly on `177ae8f`. The current Compose-test assertion adjustment is not yet verified, and no full instrumented run has passed. Static source inspection is not a substitute for a successful Gradle run.
 - No API 21 device, physical-device, screenshot, TalkBack, switch-access, large-font, contrast, landscape, or foldable review has been completed for the current changes.
 
 ## Product and learning-method limitations
@@ -28,7 +28,7 @@
 
 ## Next verification steps
 
-1. Re-run the connected Android tests on the exact commit containing the current UI-test corrections; the latest JVM/unit/lint/debug-build baseline passed on `5586064`.
+1. Re-run the connected Android tests on the exact commit containing the current UI-test corrections; the latest JVM/unit/lint/debug-build baseline passed on `177ae8f`.
 2. Review CI logs and screenshots for that exact commit; do not reuse the earlier failed run as proof of a fix.
 3. Manually review English/Persian at compact and wide sizes, screen readers, large text, API 21, and a physical device.
 4. Re-fetch or provide the Gamma article body and complete the comparison table before making a provenance/alignment statement.
