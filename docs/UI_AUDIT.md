@@ -1,5 +1,7 @@
 # Zarbiqo UI/UX audit and redesign
 
+> Historical audit of the earlier UI implementation at base `3b3902af5ec2762c84817e6d2f1536b25f158e9c` and PR CI head `a15deabd4ea8b8edd4dc981478a67cc06e3afb41`. Its prior status section does not verify this task's six-stage rebuild; see [EDUCATIONAL_AUDIT.md](EDUCATIONAL_AUDIT.md) and [TESTING_REPORT.md](TESTING_REPORT.md).
+
 ## Scope and evidence boundary
 
 This audit covers the Compose routes, their shared navigation/components, UI state transitions, preference/progress persistence, English/Persian resources, and the UI tests. Source review began on app-bearing base `3b3902af5ec2762c84817e6d2f1536b25f158e9c` before implementation. The authoring container has no Java runtime, Android SDK, `adb`, or emulator; the local Gradle attempt therefore did not start. PR CI run [50712798726](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/50712798726), at head `a15deabd4ea8b8edd4dc981478a67cc06e3afb41`, passed build, unit tests, lint, and connected Android tests on API 35 `google_atd` x86_64 profiles `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet`. The screenshot test captured genuine app PNGs and CI uploaded per-profile evidence artifacts. I could not retrieve those artifacts into this workspace because the download redirected to blob storage and ended with `EOF`; the images have not been visually inspected here. Original findings were grounded in source behavior/layout constraints rather than a claimed prior visual reproduction.

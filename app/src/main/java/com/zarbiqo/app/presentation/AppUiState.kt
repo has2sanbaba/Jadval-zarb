@@ -6,6 +6,7 @@ import com.zarbiqo.app.domain.Fact
 import com.zarbiqo.app.domain.FactProgress
 import com.zarbiqo.app.domain.Question
 import com.zarbiqo.app.domain.QuestionFormat
+import com.zarbiqo.app.domain.SkillProgress
 
 internal enum class Destination {
     WELCOME,
@@ -17,6 +18,8 @@ internal enum class Destination {
     DIAGNOSTIC,
     FLASHCARDS,
     MEMORY_GAME,
+    ACTIVITY_HUB,
+    ACTIVITY,
     PROGRESS,
     SETTINGS,
     ABOUT,
@@ -45,6 +48,7 @@ internal data class PracticeSession(
     val completed: Boolean = false,
     val diagnostic: Boolean = false,
     val recommendedLessonLevel: Int? = null,
+    val timedStartedAtMillis: Long? = null,
 )
 
 internal data class FlashcardState(
@@ -74,9 +78,21 @@ internal data class MemoryGameState(
     val completed: Boolean = false,
 )
 
+internal data class ActivitySession(
+    val activityId: String,
+    val taskIndex: Int = 0,
+    val correctCount: Int = 0,
+    val selectedAnswer: Long? = null,
+    val wasCorrect: Boolean? = null,
+    val hintUsed: Boolean = false,
+    val hintRevealed: Boolean = false,
+    val completed: Boolean = false,
+)
+
 internal data class AppUiState(
     val preferences: AppPreferences,
     val progress: Map<String, FactProgress>,
+    val skills: Map<String, SkillProgress> = emptyMap(),
     val destination: Destination = Destination.HOME,
     val backStack: List<Destination> = emptyList(),
     val lessonLevel: Int = 0,
@@ -87,11 +103,13 @@ internal data class AppUiState(
     val practiceSession: PracticeSession? = null,
     val flashcard: FlashcardState? = null,
     val memoryGame: MemoryGameState? = null,
+    val activitySession: ActivitySession? = null,
 ) {
     companion object {
         fun from(snapshot: LearningSnapshot) = AppUiState(
             preferences = snapshot.preferences,
             progress = snapshot.progress,
+            skills = snapshot.skills,
             destination = if (snapshot.preferences.onboardingComplete) Destination.HOME else Destination.WELCOME,
             lessonLevel = snapshot.preferences.lastLessonLevel,
             lessonStep = snapshot.preferences.lastLessonStep,

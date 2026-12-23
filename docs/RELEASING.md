@@ -4,11 +4,11 @@
 
 - Application ID / namespace: `com.zarbiqo.app`
 - Existing annotated tag: `v1.0.0` (`versionCode` 1), pointing to the original source commit `93f34c6199b83f3459defcfea790e8d3a6dda811`
-- Current release candidate: `1.0.1` (`versionCode` 2)
+- Current stable release: `v1.0.1` (`versionCode` 2), published with signed APK/AAB and verification assets
 - Minimum Android: API 21; compile/target SDK: API 36
 - JDK: 17; Gradle wrapper: 8.13; Android Gradle Plugin: 8.13.2
 
-Release version and `versionCode` are defined in `app/build.gradle.kts`. Do not move, overwrite, or republish v1.0.0 as part of this patch. For v1.0.1, dispatch the release workflow from `main` with tag `v1.0.1`; for any later release, update both values, run the complete verification workflow, and ensure the version name matches the tag.
+Release version and `versionCode` are defined in `app/build.gradle.kts`. Do not move, overwrite, or republish v1.0.0 as part of this patch. v1.0.1 is already published; do not rebuild or republish its tag. For any later release, update both version values, run the complete verification workflow, and ensure the version name matches the tag.
 
 ## Required signing secrets
 
@@ -50,3 +50,5 @@ The current GitHub check does not corroborate the historical publication record:
 Release run [50931075309](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/50931075309) passed the release test gate, signed APK/AAB build and verification, and API 35 install/launch smoke test. Its publication job created the annotated `v1.0.1` tag on commit `5b2cf167cdec802f6409c123034b962a8ae567db` and draft Release ID `492042747`, then failed because the immediate paginated-list lookup did not resolve the new draft. The current API check finds that draft with the matching tag and target commit, but it has no assets and is not published; `GET /releases/tags/v1.0.1` returns 404 for this draft. The workflow now resolves newly created drafts from the creation response, resumes drafts by numeric ID, uploads only missing assets without replacing existing ones, and verifies downloaded assets before publication. Keep the existing v1.0.1 tag and v1.0.0 history unchanged.
 
 The release run confirms the signing inputs were present and usable. The publisher confirmed the configured keystore is persistent and backed up; offline key custody cannot be independently proven by GitHub Actions. Google Play package-name availability for `com.zarbiqo.app` has not been verified; confirm it in the publisher's Play Console before store submission.
+
+**Current release-state correction:** a later read-only `gh release view v1.0.1` check reports a published, non-draft release and lists `Zarbiqo-v1.0.1.apk`, `Zarbiqo-v1.0.1.aab`, `SHA256SUMS.txt`, and `build-info.txt`. This supersedes the earlier draft-only status recorded above; the older paragraph is retained as release history. The active rebuild branch did not change the tag, signing configuration, release, or assets.

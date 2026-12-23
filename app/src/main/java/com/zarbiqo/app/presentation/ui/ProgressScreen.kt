@@ -12,20 +12,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zarbiqo.app.R
 import com.zarbiqo.app.domain.Fact
+import com.zarbiqo.app.domain.CurriculumCatalog
 import com.zarbiqo.app.domain.FactProgress
 import com.zarbiqo.app.domain.LearningStats
 import com.zarbiqo.app.domain.LearningStatus
+import com.zarbiqo.app.domain.SkillProgress
+import com.zarbiqo.app.domain.SkillStatus
 import com.zarbiqo.app.presentation.AppUiState
 
 @Composable
 internal fun ProgressScreen(
     state: AppUiState,
     onReview: () -> Unit,
+    onReviewSkills: () -> Unit,
     onPractice: () -> Unit,
+    onActivities: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val now = System.currentTimeMillis()
     val stats = LearningStats.from(state.progress, now, state.preferences.maxFactor)
+    val skillDue = CurriculumCatalog.lessons.count { lesson ->
+        CurriculumCatalog.stageUnlocked(lesson.stage, state.skills) &&
+            state.skills[lesson.id]?.let { it.attempts > 0 && it.dueAtMillis <= now } == true
+    }
+    val skillMastered = state.skills.values.count { it.isMastered }
     val records = state.progress.mapNotNull { (key, progress) ->
         Fact.parseKey(key)?.let { it to progress }
     }.sortedWith(
@@ -40,7 +50,7 @@ internal fun ProgressScreen(
             subtitle = stringResource(R.string.progress_subtitle),
         )
 
-        if (stats.attempts == 0) {
+        if (stats.attempts == 0 && state.skills.isEmpty()) {
             LearningCard {
                 Text(stringResource(R.string.empty_state_title), style = MaterialTheme.typography.titleLarge)
                 Text(
@@ -142,6 +152,70 @@ internal fun ProgressScreen(
                 }
             }
         }
+        LearningCard {
+            Text(stringResource(R.string.progress_skills_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(
+                    R.string.progress_skill_counts,
+                    formatNumber(state, skillMastered),
+                    formatNumber(state, CurriculumCatalog.lessons.size),
+                    formatNumber(state, skillDue),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ProgressLine(
+                progress = skillMastered.toFloat() / CurriculumCatalog.lessons.size.coerceAtLeast(1),
+                label = stringResource(R.string.curriculum_mastery_rule),
+            )
+            CurriculumCatalog.stages.forEach { stage ->
+                Text(
+                    formatNumerals(state, stage.title.forLanguage(state.preferences.languageCode)),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                stage.lessonIds.forEach { id ->
+                    val lesson = CurriculumCatalog.lessons.first { it.id == id }
+                    val record = state.skills[id] ?: SkillProgress()
+                    val status = skillStatusResource(record.status(now))
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth().testTag("skill_progress_$id"),
+                    ) {
+                        Text(
+                            formatNumerals(state, lesson.title.forLanguage(state.preferences.languageCode)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            stringResource(status),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (record.isMastered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                        )
+                    }
+                    Text(
+                        stringResource(
+                            R.string.activity_skill_attempts,
+                            formatNumber(state, record.attempts),
+                            formatNumber(state, record.accuracyPercent),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (skillDue > 0) {
+                PrimaryAction(
+                    label = stringResource(R.string.activities_review_due, formatNumber(state, skillDue)),
+                    onClick = onReviewSkills,
+                    modifier = Modifier.testTag("progress_review_skills"),
+                )
+            }
+        }
+        PrimaryAction(
+            label = stringResource(R.string.activities_open_library),
+            onClick = onActivities,
+            modifier = Modifier.testTag("progress_activities"),
+        )
         SecondaryAction(
             label = stringResource(R.string.action_start_practice),
             onClick = onPractice,
@@ -189,4 +263,12 @@ private fun statusResource(progress: FactProgress, now: Long): Int = when (progr
     LearningStatus.PRACTICING -> R.string.state_practicing
     LearningStatus.NEEDS_REVIEW -> R.string.state_needs_review
     LearningStatus.MASTERED -> R.string.state_mastered
+}
+
+private fun skillStatusResource(status: SkillStatus): Int = when (status) {
+    SkillStatus.NEW -> R.string.state_new
+    SkillStatus.LEARNING -> R.string.state_learning
+    SkillStatus.PRACTICING -> R.string.state_practicing
+    SkillStatus.NEEDS_REVIEW -> R.string.state_needs_review
+    SkillStatus.MASTERED -> R.string.state_mastered
 }

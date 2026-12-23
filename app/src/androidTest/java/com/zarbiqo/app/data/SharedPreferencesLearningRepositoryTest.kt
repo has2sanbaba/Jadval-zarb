@@ -31,6 +31,30 @@ class SharedPreferencesLearningRepositoryTest {
     }
 
     @Test
+    fun skillHistoryIsAddedWithoutChangingLegacyFactRecordsAndClearsWithLearningData() {
+        val repository = SharedPreferencesLearningRepository(context)
+        repository.savePreferences(AppPreferences(languageCode = "fa", onboardingComplete = true))
+        repository.recordAttempt(Fact(3, 4), wasCorrect = true, usedHint = false, nowMillis = 1_000_000L)
+        repository.recordSkillAttempt("equal-groups", wasCorrect = true, usedHint = false, nowMillis = 1_000_000L)
+
+        val restored = SharedPreferencesLearningRepository(context).snapshot()
+        assertEquals(1, restored.progress.getValue("3_4").attempts)
+        assertEquals(1, restored.skills.getValue("equal-groups").attempts)
+        assertEquals(1, restored.skills.getValue("equal-groups").correct)
+
+        val raw = context.getSharedPreferences(SharedPreferencesLearningRepository.PREFERENCES_NAME, Context.MODE_PRIVATE)
+        assertTrue(raw.all.containsKey("fact_3_4"))
+        assertTrue(raw.all.containsKey("skill_equal-groups"))
+
+        SharedPreferencesLearningRepository(context).clearLearningProgress()
+        val cleared = SharedPreferencesLearningRepository(context).snapshot()
+        assertTrue(cleared.progress.isEmpty())
+        assertTrue(cleared.skills.isEmpty())
+        assertEquals("fa", cleared.preferences.languageCode)
+        assertTrue(cleared.preferences.onboardingComplete)
+    }
+
+    @Test
     fun preferencesAndFactHistorySurviveRepositoryRecreationAndCanBeDeletedSeparately() {
         val repository = SharedPreferencesLearningRepository(context)
         val preferences = AppPreferences(

@@ -7,7 +7,10 @@ enum class NumberStyle {
 }
 
 object NumberFormatter {
-    fun format(value: Int, languageCode: String, style: NumberStyle): String {
+    fun format(value: Int, languageCode: String, style: NumberStyle): String =
+        format(value.toLong(), languageCode, style)
+
+    fun format(value: Long, languageCode: String, style: NumberStyle): String {
         val usePersian = when (style) {
             NumberStyle.AUTOMATIC -> languageCode == "fa"
             NumberStyle.LATIN -> false
