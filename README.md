@@ -22,15 +22,15 @@ The app does not require an account. It has no network permission, advertisement
 
 ## Download and verify
 
-The current stable release is [Zarbiqo v1.0.1](https://github.com/has2sanbaba/Jadval-zarb/releases/tag/v1.0.1). Its signed APK, store-ready AAB, build metadata, and `SHA256SUMS.txt` are attached to the official GitHub release. Download the APK for direct installation; the AAB is intended for app-store distribution. Check the [releases page](https://github.com/has2sanbaba/Jadval-zarb/releases) for later versions.
+The latest stable release is available from the [GitHub releases page](https://github.com/has2sanbaba/Jadval-zarb/releases/latest). Each release includes a signed APK, a store-ready AAB, build metadata, and `SHA256SUMS.txt`. Download the APK for direct installation; the AAB is intended for app-store distribution.
 
 After downloading the APK and `SHA256SUMS.txt`, verify the APK checksum from the directory containing both files:
 
 ```sh
-grep ' Zarbiqo-v1.0.1.apk$' SHA256SUMS.txt | sha256sum --check -
+grep -E ' Zarbiqo-v[0-9]+\.[0-9]+\.[0-9]+\.apk$' SHA256SUMS.txt | sha256sum --check -
 ```
 
-For a later version, use that release's exact APK filename. Release notes, checksums, and build metadata accompany each published version.
+If you also download the AAB, `sha256sum --check SHA256SUMS.txt` verifies both binaries. Release notes, checksums, and build metadata accompany each published version.
 
 ## Build and test
 
