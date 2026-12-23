@@ -2,6 +2,7 @@ package com.zarbiqo.app.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,6 +30,30 @@ class FactProgressTest {
         assertEquals(2, spaced.successfulSessions)
         assertEquals(3, spaced.reviewBox)
         assertEquals(LearningStatus.PRACTICING, spaced.status(t0 + FactProgress.MIN_EVIDENCE_GAP_MILLIS))
+    }
+
+    @Test
+    fun hintedCorrectAnswersNeverCountAsIndependentMasteryEvidence() {
+        val start = 1_000_000L
+        var progress = FactProgress().recordAttempt(wasCorrect = true, usedHint = true, nowMillis = start)
+        assertEquals(0, progress.successfulSessions)
+        assertNull(progress.lastEvidenceAtMillis)
+
+        progress = progress.recordAttempt(
+            wasCorrect = true,
+            usedHint = true,
+            nowMillis = start + FactProgress.MIN_EVIDENCE_GAP_MILLIS,
+        )
+        assertEquals(0, progress.successfulSessions)
+        assertNull(progress.lastEvidenceAtMillis)
+
+        progress = progress.recordAttempt(
+            wasCorrect = true,
+            usedHint = false,
+            nowMillis = start + 2L * FactProgress.MIN_EVIDENCE_GAP_MILLIS,
+        )
+        assertEquals(1, progress.successfulSessions)
+        assertEquals(start + 2L * FactProgress.MIN_EVIDENCE_GAP_MILLIS, progress.lastEvidenceAtMillis)
     }
 
     @Test

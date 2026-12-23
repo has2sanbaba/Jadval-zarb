@@ -44,6 +44,7 @@ import com.zarbiqo.app.R
 import com.zarbiqo.app.domain.Fact
 import com.zarbiqo.app.domain.Question
 import com.zarbiqo.app.domain.QuestionFormat
+import com.zarbiqo.app.domain.PracticeReadiness
 import com.zarbiqo.app.presentation.AnswerFeedback
 import com.zarbiqo.app.presentation.AppUiState
 import com.zarbiqo.app.presentation.Destination
@@ -97,9 +98,7 @@ private fun PracticeHubScreen(
     val maxFactor = state.preferences.maxFactor
     val nowMillis = System.currentTimeMillis()
     val dueCount = state.progress.values.count { it.attempts > 0 && it.dueAtMillis <= nowMillis }
-    val recordedAttempts = state.progress.values.sumOf { it.attempts }
-    val recordedCorrect = state.progress.values.sumOf { it.correct }
-    val timedPracticeReady = recordedAttempts >= 10 && recordedCorrect.toDouble() / recordedAttempts >= 0.8
+    val timedPracticeReady = PracticeReadiness.canStartTimedPractice(state.progress, state.skills)
     PageContent(modifier = modifier) {
         SectionTitle(
             title = stringResource(R.string.practice_title),

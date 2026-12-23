@@ -38,11 +38,11 @@ Activities generate a checked product and four distinct answer choices from dete
 
 An incorrect skill response schedules a 15-minute revisit. Correct responses advance local review boxes through 1, 3, 7, 14, and 30 days. The due-first `SkillReviewPlanner` only affects the optional review path; it is not a grade. Existing fact-level progress and its codec remain intact. New skill records are additive `skill_<lesson-id>` SharedPreferences entries under the existing schema version; the explicit Delete Learning Progress action removes both fact and skill records while preserving preferences.
 
-The five-question diagnostic remains optional and non-graded. Untimed practice is the default. An optional 60-second practice round is exposed only after at least 10 recorded fact answers and at least 80% accuracy; it never auto-stops the session, imposes no penalty, and speed is not part of either mastery formula.
+The five-question diagnostic remains optional and non-graded. Untimed practice is the default. An optional 60-second practice round is exposed only after at least 10 recorded fact answers at 80% accuracy **and** mastery of every skill in the four-lesson foundation stage. It never auto-stops the session, imposes no penalty, and speed is not part of either mastery formula.
 
 ## Source and evidence note
 
-The task supplied an explicit checklist of multiplication techniques. This implementation follows that checklist. The referenced Gamma article's original URL/content was not available in the repository or conversation context; a read-only Dropbox search for “Gamma” returned no matches, and the article was not independently retrieved in this environment. This document does **not** claim that the Gamma article was verified or that its wording/examples have been reproduced verbatim. Confirm the actual source before making any provenance claim. The line-intersection activity is included only because the task explicitly marked it optional, and its mathematical scope/limitations are stated in the activity.
+The Gamma article was retrieved in full through its WordPress REST API after direct article-page fetches failed: [`ways-to-multiply-easily`](https://gamamath.com/wp-json/wp/v2/posts?slug=ways-to-multiply-easily). A method-by-method comparison against the current lesson/activity implementation has **not** yet been completed, so no claim of alignment, attribution, sequencing, or verbatim reuse is made. See [Gamma source traceability](GAMMA_SOURCE_TRACEABILITY.md) for the current evidence status. The line-intersection activity is included as an optional, explicitly bounded extension; the article comparison must not be treated as its validation.
 
 ## Inclusion and privacy
 

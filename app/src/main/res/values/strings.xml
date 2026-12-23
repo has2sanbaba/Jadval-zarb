@@ -362,12 +362,18 @@
     <string name="activity_written_algorithm_note">Multiply by each digit, keep each partial product aligned to its place, then add the rows.</string>
     <string name="activity_written_row">Digit %1$s at place %2$s gives row %3$s.</string>
     <string name="timed_practice_title">Optional gentle timer</string>
-    <string name="timed_practice_ready">Available after at least 10 answers with 80% accuracy. It is practice—not a test.</string>
-    <string name="timed_practice_locked">Try untimed practice first. This option opens after at least 10 answers with 80% accuracy.</string>
+    <string name="timed_practice_ready">Available after all four foundation lessons are mastered and at least 10 answers have 80% accuracy. It is practice—not a test.</string>
+    <string name="timed_practice_locked">Build the foundations and practise without a timer first. The optional timer opens after all four foundation skills are mastered and at least 10 answers have 80% accuracy.</string>
     <string name="timed_practice_start">Try a 60-second round</string>
     <string name="timed_practice_countdown">Optional round: %1$s seconds remain.</string>
     <string name="timed_practice_finished">The 60-second timer is over.</string>
     <string name="timed_practice_no_penalty">You can keep going or stop whenever you like. No penalty, leaderboard, or speed-based mastery.</string>
     <string name="progress_skills_title">Skill-level learning</string>
     <string name="progress_skill_counts">%1$s of %2$s skills mastered · %3$s ready for review</string>
+    <string name="activity_hundred_groups">%1$s groups of %2$s hundreds = %3$s hundreds = %4$s.</string>
+    <string name="activity_strategy_choose">Choose a strategy, then check that every part is counted.</string>
+    <string name="activity_strategy_split">Split a factor</string>
+    <string name="activity_strategy_compensation">Use a friendly ten</string>
+    <string name="activity_strategy_split_note">Splitting is distributive: add every partial product.</string>
+    <string name="activity_spaced_review_tip">%1$s skills are due now. This activity revisits representative facts; the library's review action selects a saved skill that is due.</string>
 </resources>

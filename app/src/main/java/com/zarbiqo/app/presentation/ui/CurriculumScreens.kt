@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -570,19 +571,147 @@ private fun ActivityModelVisual(state: AppUiState, task: ActivityTask, taskIndex
             LessonModel.TWELVE_DECOMPOSE -> EquationDisplay(
                 "${formatNumber(state, 12)} × ${formatNumber(state, b)} = ${formatNumber(state, 10)} × ${formatNumber(state, b)} + ${formatNumber(state, 2)} × ${formatNumber(state, b)}",
             )
-            LessonModel.PLACE_VALUE_HUNDRED -> EquationDisplay(
-                "${formatNumber(state, a)} × ${formatNumber(state, b)} = ${formatNumberLong(state, task.correctAnswer)}",
-            )
+            LessonModel.PLACE_VALUE_HUNDRED -> {
+                val hundredsPerGroup = b / 100
+                val totalHundreds = MultiplicationEngine.wholeNumberProduct(a, hundredsPerGroup)
+                Text(
+                    stringResource(
+                        R.string.activity_hundred_groups,
+                        formatNumber(state, a),
+                        formatNumber(state, hundredsPerGroup),
+                        formatNumberLong(state, totalHundreds),
+                        formatNumberLong(state, task.correctAnswer),
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag("activity_hundred_groups"),
+                )
+                EquationDisplay(
+                    "${formatNumber(state, a)} × ${formatNumber(state, b)} = " +
+                        "${formatNumber(state, a)} × ${formatNumber(state, hundredsPerGroup)} × ${formatNumber(state, 100)} = " +
+                        "${formatNumberLong(state, totalHundreds)} × ${formatNumber(state, 100)} = ${formatNumberLong(state, task.correctAnswer)}",
+                )
+            }
             LessonModel.FACT_FAMILY -> EquationDisplay(
                 "${formatNumber(state, a)} × ${formatNumber(state, b)} = ${formatNumberLong(state, task.correctAnswer)}; " +
                     "${formatNumberLong(state, task.correctAnswer)} ÷ ${formatNumber(state, a)} = ${formatNumber(state, b)}",
             )
-            LessonModel.STRATEGY_CHOICE, LessonModel.SPACED_REVIEW -> Text(
-                formatNumerals(state, task.hint.forLanguage(state.preferences.languageCode)),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            LessonModel.STRATEGY_CHOICE -> StrategyChoiceVisual(state, task, taskIndex)
+            LessonModel.SPACED_REVIEW -> SpacedReviewVisual(state, task)
         }
     }
+}
+
+private data class StrategyFactorSplit(
+    val splitsFirstFactor: Boolean,
+    val parts: List<Int>,
+)
+
+@Composable
+private fun StrategyChoiceVisual(state: AppUiState, task: ActivityTask, taskIndex: Int) {
+    var selectedStrategy by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
+    val splitLabel = stringResource(R.string.activity_strategy_split)
+    val compensationLabel = stringResource(R.string.activity_strategy_compensation)
+    Text(stringResource(R.string.activity_strategy_choose), style = MaterialTheme.typography.bodyMedium)
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = selectedStrategy == 0,
+            onClick = { selectedStrategy = 0 },
+            label = { Text(splitLabel) },
+            modifier = Modifier.testTag("strategy_choice_split"),
+        )
+        FilterChip(
+            selected = selectedStrategy == 1,
+            onClick = { selectedStrategy = 1 },
+            label = { Text(compensationLabel) },
+            modifier = Modifier.testTag("strategy_choice_compensation"),
+        )
+    }
+
+    val first = task.challenge.first
+    val second = task.challenge.second
+    if (selectedStrategy == 0) {
+        val split = strategyFactorSplit(first, second)
+        val otherFactor = if (split.splitsFirstFactor) second else first
+        val parts = split.parts.joinToString(" + ") { formatNumber(state, it) }
+        val products = split.parts.joinToString(" + ") { part ->
+            val left = if (split.splitsFirstFactor) part else first
+            val right = if (split.splitsFirstFactor) second else part
+            formatNumberLong(state, MultiplicationEngine.wholeNumberProduct(left, right))
+        }
+        val expandedFactor = if (split.splitsFirstFactor) {
+            "($parts) × ${formatNumber(state, otherFactor)}"
+        } else {
+            "${formatNumber(state, otherFactor)} × ($parts)"
+        }
+        EquationDisplay(
+            "${formatNumber(state, first)} × ${formatNumber(state, second)} = $expandedFactor = $products = ${formatNumberLong(state, task.correctAnswer)}",
+            modifier = Modifier.testTag("strategy_choice_equation"),
+        )
+        Text(
+            stringResource(R.string.activity_strategy_split_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        val friendly = ((first + 5) / 10) * 10
+        val trace = MultiplicationEngine.compensate(first, second, friendly)
+        val correctionSymbol = if (trace.correction >= 0L) "+" else "−"
+        val correctionAmount = if (trace.correction >= 0L) trace.correction else -trace.correction
+        EquationDisplay(
+            "${formatNumber(state, friendly)} × ${formatNumber(state, second)} $correctionSymbol ${formatNumberLong(state, correctionAmount)} = ${formatNumberLong(state, trace.result)}",
+            modifier = Modifier.testTag("strategy_choice_equation"),
+        )
+        Text(
+            stringResource(R.string.activity_compensation_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun strategyFactorSplit(first: Int, second: Int): StrategyFactorSplit {
+    val firstParts = MultiplicationEngine.placeValueParts(first)
+    val secondParts = MultiplicationEngine.placeValueParts(second)
+    val splitFirst = when {
+        firstParts.size > 1 -> true
+        secondParts.size > 1 -> false
+        first >= 4 -> true
+        second >= 4 -> false
+        first > 1 -> true
+        else -> false
+    }
+    val factor = if (splitFirst) first else second
+    val placeParts = if (splitFirst) firstParts else secondParts
+    val parts = if (placeParts.size > 1) placeParts else when {
+        factor >= 4 -> listOf(factor - 2, 2)
+        factor >= 2 -> listOf(factor - 1, 1)
+        else -> listOf(factor)
+    }
+    return StrategyFactorSplit(splitFirst, parts)
+}
+
+@Composable
+private fun SpacedReviewVisual(state: AppUiState, task: ActivityTask) {
+    val now = System.currentTimeMillis()
+    val dueSkills = CurriculumCatalog.lessons.count { lesson ->
+        CurriculumCatalog.stageUnlocked(lesson.stage, state.skills) &&
+            state.skills[lesson.id]?.let { it.attempts > 0 && it.dueAtMillis <= now } == true
+    }
+    Text(
+        formatNumerals(state, task.hint.forLanguage(state.preferences.languageCode)),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+    Text(
+        stringResource(R.string.activity_spaced_review_tip, formatNumber(state, dueSkills)),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    EquationDisplay(
+        "${formatNumber(state, task.challenge.first)} × ${formatNumber(state, task.challenge.second)} = ?",
+    )
 }
 
 @Composable

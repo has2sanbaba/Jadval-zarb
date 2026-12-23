@@ -74,8 +74,8 @@ data class FactProgress(
         }
 
         val nextBox = (reviewBox + 1).coerceAtMost(MAX_REVIEW_BOX)
-        val hasSpacedEvidence = lastEvidenceAtMillis == null ||
-            nowMillis >= lastEvidenceAtMillis + MIN_EVIDENCE_GAP_MILLIS
+        val hasSpacedEvidence = !usedHint && (lastEvidenceAtMillis == null ||
+            (nowMillis >= lastEvidenceAtMillis && nowMillis - lastEvidenceAtMillis >= MIN_EVIDENCE_GAP_MILLIS))
 
         return copy(
             attempts = nextAttempts,

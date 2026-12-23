@@ -17,7 +17,10 @@ import com.zarbiqo.app.MainActivity
 import com.zarbiqo.app.presentation.LearningViewModel
 import com.zarbiqo.app.domain.ActivityCatalog
 import com.zarbiqo.app.domain.ActivityEngine
+import com.zarbiqo.app.domain.AppPreferences
 import com.zarbiqo.app.domain.QuestionFormat
+import com.zarbiqo.app.presentation.ActivitySession
+import com.zarbiqo.app.presentation.AppUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -98,7 +101,51 @@ class LearnerJourneyUiTest {
     }
 
     @Test
-    fun gentleTimerIsLockedUntilAccuracyThresholdAndRemainsOptional() {
+    fun strategyChoiceCanSwitchBetweenDistributiveAndCompensationModels() {
+        val state = AppUiState(preferences = AppPreferences(), progress = emptyMap())
+        composeRule.setContent {
+            ZarbiqoTheme(state.preferences.themeMode, state.preferences.presentationStyle) {
+                LearningActivityScreen(
+                    state = state,
+                    session = ActivitySession(activityId = "strategy-choice-challenge"),
+                    onHint = {},
+                    onAnswer = {},
+                    onAdvance = {},
+                    onBackToActivities = {},
+                    onRestart = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("strategy_choice_equation").assertExists()
+        composeRule.onNodeWithTag("strategy_choice_split").assertIsSelected()
+        composeRule.onNodeWithTag("strategy_choice_compensation").performClick()
+        composeRule.onNodeWithTag("strategy_choice_compensation").assertIsSelected()
+        composeRule.onNodeWithTag("strategy_choice_equation").assertExists()
+    }
+
+    @Test
+    fun hundredsActivityLabelsTheHundredsPerGroupAndTheTotal() {
+        val state = AppUiState(preferences = AppPreferences(), progress = emptyMap())
+        composeRule.setContent {
+            ZarbiqoTheme(state.preferences.themeMode, state.preferences.presentationStyle) {
+                LearningActivityScreen(
+                    state = state,
+                    session = ActivitySession(activityId = "hundreds-place-value-explorer", taskIndex = 2),
+                    onHint = {},
+                    onAnswer = {},
+                    onAdvance = {},
+                    onBackToActivities = {},
+                    onRestart = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("activity_hundred_groups").assertExists()
+    }
+
+    @Test
+    fun gentleTimerStaysLockedUntilFoundationsAndAccuracyAreEstablished() {
         prepareFreshEnglishLearner()
         val viewModel = learningViewModel()
         composeRule.onNodeWithTag("nav_practice").performClick()
@@ -113,9 +160,9 @@ class LearnerJourneyUiTest {
         assertTrue(viewModel.state.value.progress.values.sumOf { it.correct } >= 10)
         viewModel.openPracticeHub()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("practice_start_timed").performScrollTo().assertIsEnabled().performClick()
-        assertTrue(viewModel.state.value.practiceSession?.timedStartedAtMillis != null)
-        composeRule.onNodeWithTag("timed_practice_no_penalty").assertExists()
+        composeRule.onNodeWithTag("practice_start_timed").performScrollTo().assertIsNotEnabled()
+        assertTrue("Ordinary untimed practice remains available", nodeExists("practice_start"))
+        assertTrue(viewModel.state.value.practiceSession == null)
     }
 
     @Test

@@ -1,43 +1,48 @@
-# Current task — verification report
+# Current branch — verification report
 
-**Date:** 2026-12-20 UTC<br>
-**Branch:** `arena/a8236b25-jadval-zarb` (active)<br>
-**Base:** `041de7e65c9e4a9935eb5e212757a8af34297aff`<br>
-**Status:** source changes are present, but app compilation/tests/emulator review are **blocked and unverified**. Commands did not reach Gradle because this environment contains no Java runtime.
+**Date:** 2026-12-20 (UTC)<br>
+**Branch:** `arena/ff374180-jadval-zarb` (active)<br>
+**Base / current HEAD before working-tree edits:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
+**Status:** this working tree has source, test, and documentation edits, but the current edits have not been compiled or executed. The workspace has no Java runtime; no post-edit CI result is available yet.
 
-## Required Gradle checks
+## Gradle / Android checks
 
-| Command | Result | Evidence |
+| Check | Current working-tree result | Evidence |
 | --- | --- | --- |
-| `./gradlew :app:assembleDebug` | **BLOCKED before Gradle** | `ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.` |
-| `./gradlew :app:testDebugUnitTest` | **BLOCKED before Gradle** | Same launcher error; no tests executed. |
-| `./gradlew :app:lintDebug` | **BLOCKED before Gradle** | Same launcher error; lint did not execute. |
-| `./gradlew :app:connectedDebugAndroidTest` | **BLOCKED before Gradle** | Same launcher error; instrumentation tests did not execute. |
+| `./gradlew :app:compileDebugKotlin` | **Blocked before Gradle** | `java -version` reports `java: command not found`; earlier wrapper attempts stopped because `JAVA_HOME` was unset and no Java executable was on `PATH`. |
+| `./gradlew :app:testDebugUnitTest` | **Not run on current edits** | Requires a JDK; the JVM unit tests added/modified here remain unexecuted. |
+| `./gradlew :app:lintDebug` | **Not run on current edits** | Requires Gradle/JDK and Android SDK. |
+| `./gradlew :app:connectedDebugAndroidTest` | **Not run on current edits** | Requires the Android SDK and an attached emulator/device. |
 
-Environment checks: `java`, `javac` and `adb` are absent from `PATH`; `JAVA_HOME`, `ANDROID_HOME` and `ANDROID_SDK_ROOT` are unset; no `app/build` directory or APK was found. No emulator/device is available or was launched. These are environment limitations, not successful or failed Gradle assertions. Do not describe the implementation as compiled, test-passing or emulator-verified.
+No compile, unit-test, lint, persistence-runtime, or instrumented-test pass is claimed. The current working tree has not been validated by GitHub Actions. Do not infer success from static checks.
 
-### Static checks that did run
+### Earlier CI failure (not a validation of these edits)
 
-- `git diff --check`: **passed** on the final local source/doc changes (no whitespace errors reported).
-- XML/resource consistency script: **passed** for the English and Persian string XML—356 keys each, no duplicate keys, matching key sets, and no missing referenced `R.string` keys across `app/src/main` Kotlin. This is a source-level consistency check, not Android resource compilation.
-- Markdown relative-link scan: **passed** for the two READMEs, the three new task documents and both methodology documents.
-- Catalog count source scan: **passed** at 26 activities and 24 curriculum lessons (six stages × four lessons); it does not execute Kotlin initialization.
-- Reviewed active routing in `ZarbiqoApp.kt`: `LEARNING_PATH` and `LESSON` point to `CurriculumLearningPathScreen` and `CurriculumLessonScreen`; the obsolete generic `LearningPathScreen`, `LessonScreen` and associated fixed-example visual helpers were removed from `LearningScreens.kt`. The lesson's activity-library control and lesson-practice control now route to different destinations.
-- The app declares `minSdk = 21`. New checked arithmetic avoids Java `Math.addExact`/`multiplyExact` APIs unavailable on older Android levels; a source scan found no such calls in `app/src/main`. Overflow tests were added, but remain unexecuted.
-- The equal-groups activity exposes localized increment/decrement semantics; the journey test now builds each task's group model and checks the displayed total. This is test source only, not runtime evidence.
-- Reviewed source and test additions for curriculum, domain arithmetic, activity catalog, skill persistence and learner journey. These tests have **not** run. No screenshot artifact was captured.
+GitHub Actions run `51263084214` on the earlier PR #11 commit `55830700870e3c0687e0137979d36c5204b5d076` failed at `:app:compileDebugKotlin`; emulator tests were skipped. Check run `158349590488` reported unbraced Persian string interpolations in `ActivityCatalog.kt` and a non-exhaustive `when` missing `LessonModel.AREA_GRID`. The current working tree contains intended fixes for those findings and adds `AREA_GRID` handling, but only a CI/build on the current commit can verify them.
 
-## Test coverage added (not yet executed)
+## Static checks that passed on the current working tree
 
-- `domain/CurriculumAndActivityTest.kt`: six ordered stages/four skills each, named activity reachability and task choices, nine-pattern bounds, ×5/×9/×12 and doubling, ×11 carry for 10–99, partial-product/written decomposition for 0–99, compensation, optional line-intersection diagonal carries for two-digit operands, and Long overflow/bounds.
-- `domain/SkillProgressTest.kt`: attempts/accuracy/independent evidence spacing, hint behavior, incorrect retry interval/state, and review selection.
-- `data/SkillProgressCodecTest.kt`: codec round-trip and malformed/inconsistent record rejection.
-- Existing repository instrumentation test extended to assert additive skill/fact persistence and clear behavior; UI journey test extended for activity gating and optional timed-practice thresholds/no-penalty copy; screenshot test updated. All instrumentation coverage remains pending.
+- `git diff --check`: passed; no whitespace errors.
+- Python XML parsing: English and Persian resource files both parse and have no duplicate string names.
+- Resource consistency: both locales contain 362 identical keys with matching format-placeholder multisets; all 308 literal `R.string` references in `app/src/main` resolve.
+- Kotlin interpolation scan: no unbraced ASCII interpolation variable is immediately followed by a Unicode letter (the prior Persian suffix issue pattern).
+- Markdown link scan: 25 README/document files checked; no broken local link targets.
 
-## Known verification gaps and handoff
+These checks do not compile Android resources, Kotlin, Compose, or tests.
 
-1. Obtain JDK 17 and the Android SDK required by this project (check `compileSdk`/`targetSdk` and Gradle configuration), set `JAVA_HOME` and `ANDROID_SDK_ROOT`, install the configured platform/build-tools, and make a compatible emulator available.
-2. Run all four commands in the table. Fix compile/test/lint failures and rerun until green; do not infer success from static inspection.
-3. Run the instrumented journey and capture/review English/Persian screenshots on a real Android emulator, including RTL and long content. Check accessibility services, large font/contrast, compact/wide/foldable and API 21/device compatibility.
-4. The actual Gamma article content/URL was unavailable to this task; a read-only Dropbox search for “Gamma” returned no matches, so the article remains unreviewed. Methodology docs disclose that limitation; provide the article URL or exact title before any attribution claim.
-5. Recheck this active branch and CI before any integration or release. No merge, push, signing change, version/tag change, release build, or emulator run was performed as part of this report.
+## Current test coverage added or changed (not executed)
+
+- `app/src/test/java/com/zarbiqo/app/domain/CurriculumAndActivityTest.kt`: asserts the curriculum/activity catalog counts, bilingual prompt/hint/solution presence, exact products for requested examples and their appearance in activity challenge banks.
+- `app/src/test/java/com/zarbiqo/app/domain/FactProgressTest.kt`: verifies hinted correct responses do not establish independent spaced evidence.
+- `app/src/test/java/com/zarbiqo/app/domain/PracticeReadinessTest.kt`: checks the optional timer requires at least ten fact attempts, 80% accuracy, and mastery of all four foundation skills.
+- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: updates the timer-lock expectation and adds Compose coverage for switching the strategy-choice visualization and rendering the hundreds-place explanation.
+
+Existing curriculum, skill-progress, persistence, and learner-journey tests are also present in the repository, but no test suite was run against this working tree.
+
+## Open checks
+
+1. Obtain JDK 17 and Android SDK 36, then run compile, unit tests, lint, and connected Android tests. Fix any failures and rerun to green.
+2. Run the same checks in CI on the exact commit containing the current edits; inspect logs/artifacts rather than extrapolating from the earlier failed run.
+3. Review screenshots and interaction on an emulator in English and Persian, including RTL, large text, compact/wide layouts, accessibility services, and API 21/device compatibility.
+4. Complete the article comparison described in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); source retrieval alone is not alignment evidence.
+5. Revisit remaining product risks and platform limits in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).

@@ -14,6 +14,7 @@ import com.zarbiqo.app.domain.FactProgress
 import com.zarbiqo.app.domain.MultiplicationEngine
 import com.zarbiqo.app.domain.NumberStyle
 import com.zarbiqo.app.domain.PracticePlanner
+import com.zarbiqo.app.domain.PracticeReadiness
 import com.zarbiqo.app.domain.PresentationStyle
 import com.zarbiqo.app.domain.Question
 import com.zarbiqo.app.domain.QuestionFormat
@@ -247,9 +248,7 @@ internal class LearningViewModel(
 
     fun startTimedPractice() {
         val current = mutableState.value
-        val attempts = current.progress.values.sumOf(FactProgress::attempts)
-        val correct = current.progress.values.sumOf(FactProgress::correct)
-        if (attempts < TIMED_PRACTICE_MIN_ATTEMPTS || correct.toDouble() / attempts < TIMED_PRACTICE_MIN_ACCURACY) return
+        if (!PracticeReadiness.canStartTimedPractice(current.progress, current.skills)) return
         beginSession(
             destination = Destination.PRACTICE,
             groups = current.selectedGroups.takeIf { it.isNotEmpty() }
@@ -685,8 +684,6 @@ internal class LearningViewModel(
 
     companion object {
         private const val PRACTICE_SESSION_LENGTH = 10
-        private const val TIMED_PRACTICE_MIN_ATTEMPTS = 10
-        private const val TIMED_PRACTICE_MIN_ACCURACY = 0.8
         private val TOP_LEVEL_DESTINATIONS = setOf(
             Destination.HOME,
             Destination.LEARNING_PATH,
