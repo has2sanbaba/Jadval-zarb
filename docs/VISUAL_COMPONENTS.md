@@ -2,7 +2,7 @@
 
 **Implementation location:** `app/src/main/java/com/zarbiqo/app/presentation/ui/`<br>
 **Audience:** product/design/engineering handoff for the lesson and activity redesign.<br>
-**Evidence status:** component source and tests were authored; Android compilation, Compose tests, emulator review, and accessibility-service review have not been run for this working tree.
+**Evidence status:** source and automated tests passed CI run `52079343912` on commit `bb5f731`, including four API 35 emulator profiles. CI screenshot capture/upload succeeded; screenshots have not been manually inspected, and accessibility-service/device review remains open.
 
 ## Component map
 

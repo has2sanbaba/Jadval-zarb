@@ -1,49 +1,47 @@
-# Verification report — visual-learning work and failed Android CI
+# Verification report — visual-learning work and Android CI repair
 
 **Updated:** 2026-12-20 (UTC)<br>
 **Active branch:** `arena/f8521c80-jadval-zarb`<br>
-**Base / current `HEAD`:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
-**Current worktree:** local and uncommitted; contains the visual-learning implementation plus the follow-up fix for the failed Android-test compilation. Home's model preview remains visible for returning learners, with added EN/FA semantics assertions.
+**Base:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
+**Source commit verified by CI:** `bb5f731f2d5344d3d1a98e1f5bec890051ab8353`<br>
+**Pull request:** [#16](https://github.com/has2sanbaba/Jadval-zarb/pull/16) is open for review.
 
-## Failed GitHub Action and code fix
+## Failed action and successful repair
 
-GitHub Actions run [`52071518389`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52071518389), on the earlier head `3469f0763c9f3979eef1015a4d4f3ff133d4473e`, had this result:
+The earlier GitHub Actions run [`52071518389`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52071518389) on head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed debug build, lint, and JVM tests, but all four API 35 emulator jobs failed before instrumentation tests ran. `:app:compileDebugAndroidTestKotlin` could not resolve `androidx.compose.ui.test.assertDoesNotExist` imported by `HomeReviewUiTest.kt`.
 
-- **Passed:** `Build, lint, and unit tests` (debug assembly, JVM unit tests, and lint).
-- **Failed:** all four API 35 emulator matrix jobs before instrumentation tests ran. `:app:compileDebugAndroidTestKotlin` could not resolve the import `androidx.compose.ui.test.assertDoesNotExist` in `HomeReviewUiTest.kt`.
-- **Current fix:** the unavailable import is removed on active branch `arena/f8521c80-jadval-zarb`. The assertion itself remains, consistent with existing Compose UI test usage.
-- **Verification status:** the current worktree has not been compiled or rerun in CI. Do not report the old run as green or the local fix as confirmed.
+The import was removed; the assertion call remains, matching the existing Compose UI tests. The follow-up CI run [`52079343912`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52079343912) on source commit `bb5f731` passed:
+
+- `Build, lint, and unit tests` — passed.
+- Emulator UI, persistence, and screenshots — passed on all four API 35 profiles: `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet`.
+- Android test compilation and instrumentation tests completed successfully; screenshot capture steps and evidence artifact uploads also succeeded.
 
 ## Local environment and static checks
 
-`java`, `javac`, `sdkmanager`, and `adb` are absent from `PATH`; `JAVA_HOME`, `ANDROID_HOME`, and `ANDROID_SDK_ROOT` are unset. Attempting `./gradlew :app:compileDebugAndroidTestKotlin --no-daemon --console=plain` stopped immediately with `JAVA_HOME is not set and no 'java' command could be found in your PATH`. Static checks below passed on the current worktree, but do not replace Android compilation or emulator execution.
+`java`, `javac`, `sdkmanager`, and `adb` are absent from `PATH`; `JAVA_HOME`, `ANDROID_HOME`, and `ANDROID_SDK_ROOT` are unset. Attempting `./gradlew :app:compileDebugAndroidTestKotlin --no-daemon --console=plain` stopped immediately because Java is unavailable locally. CI provides the build/test result above.
 
-| Check | Current result | Evidence boundary |
+| Check | Result | Evidence boundary |
 | --- | --- | --- |
-| `git diff --check` | **Passed** | Checks tracked diff formatting only. |
-| Changed-file whitespace/conflict scan | **Passed: 30 changed/untracked files** | No trailing whitespace or conflict markers in the scanned text files. |
-| English/Persian XML parse, resource-key and format-placeholder parity | **Passed: 378 named resources per locale** | Does not compile Android resources or validate runtime copy. |
-| `R.string` reference resolution | **Passed: 324 distinct keys** | Source scan only. |
-| Kotlin syntax parse | **Passed: 47 app source/test files using tree-sitter-kotlin** | Grammar only; cannot resolve imports/types or compile Compose. |
-| Local Markdown link targets | **Passed: 60 links across 33 docs** | Local targets only; external URLs are not fetched. |
-| `:app:assembleDebug`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:connectedDebugAndroidTest` on this worktree | **Not run** | No local JDK/Android SDK/`adb`/emulator. |
-| Screenshot, TalkBack, switch access, large font, RTL/LTR device review | **Not performed** | No current capture is claimed as reviewed. |
+| `git diff --check` | **Passed** | Formatting only. |
+| Changed-file whitespace/conflict scan | **Passed: 30 changed files** | No trailing whitespace or conflict markers. |
+| EN/FA XML parse, resource key and format-placeholder parity | **Passed: 378 resources per locale** | Does not establish translation quality or visual rendering. |
+| `R.string` resolution | **Passed: 324 distinct keys** | Static source scan. |
+| Kotlin syntax parse | **Passed: 47 app source/test files** | tree-sitter grammar only; CI compilation is the semantic check. |
+| Local Markdown link targets | **Passed: 66 links across 23 docs containing local links** | Local path targets only; external URLs and anchor destinations were not fetched/resolved. |
+| Screenshot/accessibility-service/manual device review | **Not performed** | CI captured emulator evidence; images have not been inspected manually, and TalkBack/switch/large-font review remains open. |
 
-## Authored test coverage
+## Test coverage in the change
 
-- `app/src/test/java/com/zarbiqo/app/domain/CurriculumAndActivityTest.kt`: bilingual lesson fields, exact lesson-model-to-activity mapping, catalogue reachability, and multiplication-method coverage.
-- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/ActivityModelUiTest.kt`: catalogue loops for all lessons and activities; answer masking/reveal; partial-product accessibility; ×9 example.
-- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/HomeReviewUiTest.kt`: due-skill route, Home preview for a returning learner, and compact-width statistics.
-- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: fresh-learner Home preview.
-- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LocalizedAppScreenshotTest.kt`: localized Home accessibility description and lesson-model label in English and Persian, alongside emulator screenshot captures.
+- `CurriculumAndActivityTest.kt`: bilingual lesson fields, model-to-activity mapping, catalogue reachability, and multiplication-method coverage.
+- `ActivityModelUiTest.kt`: all lesson/activity routes, answer masking and reveal, partial-product accessibility, and the ×9 lesson example.
+- `HomeReviewUiTest.kt`: due-skill route, persistent Home preview for a returning learner, and compact-width statistics.
+- `LearnerJourneyUiTest.kt`: fresh-learner Home preview and lesson/activity journey coverage.
+- `LocalizedAppScreenshotTest.kt`: localized Home accessibility description and lesson-model title in English and Persian, in addition to emulator screenshot captures.
 
-Test source is not a passing result. No runtime report exists for the current worktree.
+## Remaining review limits
 
-## Acceptance gate still open
+1. Manually inspect the captured English/Persian images on compact phone, phone, large phone, and tablet for clipping, equation direction, numeral format, model density, answer/reveal/feedback, persistent Home preview, responsive statistics, and due-review routing.
+2. Review focus order, semantics, target size, TalkBack, switch access, large fonts, contrast, RTL shaping, keyboard/d-pad, and API 21/device behavior.
+3. Keep educational efficacy, mastery thresholds, and classroom outcomes explicitly unvalidated absent a separate study.
 
-1. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:connectedDebugAndroidTest` on JDK 17 + Android SDK/API 35 after finalizing this worktree.
-2. Inspect EN/FA captures on compact phone, phone, large phone, and tablet for clipping, equation direction, numeral format, model density, answer/reveal/feedback, persistent Home preview, responsive statistics, and due-review routing.
-3. Review focus order, semantics, target size, TalkBack, switch access, large fonts, contrast, RTL shaping, keyboard/d-pad, and API 21/device behavior.
-4. Keep educational efficacy, mastery thresholds, and classroom outcomes explicitly unvalidated absent separate study.
-
-See [`DESIGN_SPEC.md`](DESIGN_SPEC.md), [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md), and [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) for requirements and remaining limitations.
+See [`DESIGN_SPEC.md`](DESIGN_SPEC.md), [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md), and [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) for requirements and residual risks.

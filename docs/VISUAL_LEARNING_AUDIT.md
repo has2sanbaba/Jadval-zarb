@@ -1,9 +1,9 @@
 # Visual learning audit — 24 lessons and 26 activities
 
 **Source baseline:** `c5457d9f7f2f000490a5488153e6d5bb651a4953` on active branch `arena/f8521c80-jadval-zarb`.<br>
-**Post-change review:** source inspection of the current working-tree edits to `CurriculumScreens.kt`, `LessonModelExplorer.kt`, `HomeScreen.kt`, `LearningViewModel.kt`, and both locale resource files.<br>
+**Post-change review:** source at commit `bb5f731` in `CurriculumScreens.kt`, `LessonModelExplorer.kt`, `HomeScreen.kt`, `LearningViewModel.kt`, and both locale resource files.<br>
 **Method:** enumerate the actual `CurriculumCatalog.lessons`, `ActivityCatalog.activities`, and `LessonModel` dispatch; trace entry points and mathematical data. No screen was counted as “working” merely because it exists.<br>
-**Boundary:** this is not a device observation. The active worktree has no local JDK/Android SDK/emulator and has not been run locally. CI run `52071518389` on prior head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed build/lint/JVM tests but failed Android-test compilation on an invalid import; the import is removed locally but unverified. The resulting layouts have not been captured or visually inspected on a device.
+**Boundary:** this is not a manual visual/device review. No local JDK/Android SDK/emulator is available, so Gradle was not run locally. After the invalid import found by run `52071518389` was removed, CI run `52079343912` passed build/lint/JVM tests and all four API 35 emulator profiles. CI screenshots were captured/uploaded, but have not been inspected manually.
 
 ## Lesson audit (24/24)
 
@@ -76,14 +76,14 @@ Every lesson has a bilingual objective, explanation, worked example, prior-learn
 - Focused tests check that the hundreds model masks its total until answer selection and that a partial-product tile reveals only its own product and updates its accessibility description.
 - Existing math-domain tests still cover exact products, ×11 carry, ×9 limits, decomposition, compensation, written products, and two-digit line-intersection traces.
 
-These are **authored checks**; no test result is claimed because execution tools are absent in this workspace.
+These checks are implemented in source. CI run `52079343912` passed the JVM, Compose/Android UI, and math-domain test suites; see [`TESTING_REPORT.md`](TESTING_REPORT.md) for the run and its evidence limits.
 
 ## Residual learning/design risks
 
 1. Many secondary models remain symbolic equations rather than manipulable base-ten blocks. Richer place-value manipulatives are a follow-up if they can be built from local Compose primitives without obscuring place labels.
 2. An answer can be inferred from any complete mathematical model; masking removes direct pre-display but does not turn guided modeling into a controlled assessment. Existing mastery rules should not be described as a validated test.
 3. The intersection approach is not a literal geometric line drawing; it displays diagonal grouped arithmetic and carries. The two-digit limitation and optional badge remain essential.
-4. UI composition and accessibility semantics need device review at compact/wide sizes, RTL, font scale, TalkBack and switch access. No screenshot from the new code was visually inspected.
+4. UI composition and accessibility semantics need manual review at compact/wide sizes, RTL, font scale, TalkBack and switch access. CI screenshots from the new code were captured and uploaded, but have not been visually inspected.
 5. The four-stage/twenty-four-skill mastery gate and review intervals remain product policy, not an efficacy claim.
 
 See [`CHILD_FRIENDLY_UX_AUDIT.md`](CHILD_FRIENDLY_UX_AUDIT.md) for route-level findings and [`TESTING_REPORT.md`](TESTING_REPORT.md) for the current execution boundary.

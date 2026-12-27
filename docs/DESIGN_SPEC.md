@@ -1,6 +1,6 @@
 # Visual redesign design specification
 
-**Status:** implementation/source audit carried onto active branch `arena/f8521c80-jadval-zarb`; the local Compose-test import fix and current working tree still need CI/runtime verification.<br>
+**Status:** implementation/source audit on active branch `arena/f8521c80-jadval-zarb`, source commit `bb5f731`; PR #16 is open. CI run `52079343912` passed build/lint/JVM and all four API 35 emulator profiles; manual screenshot/accessibility review remains open.<br>
 **Task baseline:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`.<br>
 **Related docs:** [`VISUAL_REDESIGN_PLAN.md`](VISUAL_REDESIGN_PLAN.md), [`VISUAL_COMPONENTS.md`](VISUAL_COMPONENTS.md), [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md), [`TESTING_REPORT.md`](TESTING_REPORT.md).
 
@@ -74,11 +74,11 @@ Place a trustworthy mathematical model in the lesson context, keep a hands-on ro
 - Home preview is based on local child-friendly multiplication and due skill review uses an existing callback.
 - Tests are authored for all lesson/activity catalog entries, bilingual instructional fields, mapped models, masking, partial reveal/accessibility labels, Home preview, due-skill review routing, and compact-stat wrapping.
 
-### Runtime/device pending
+### Runtime/device review still pending
 
-- No JDK/Android SDK is available locally, so the current worktree has not been built or tested here. CI run `52071518389` on previous head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed debug build/lint/JVM tests but failed all four Android-test jobs at compilation due to an invalid `assertDoesNotExist` import. The import is removed on the active branch; no rerun exists.
-- Baseline CI at `c5457d9…` predates the visual redesign. An attempted older artifact download failed (`EOF`); no screenshot is claimed as inspected.
-- Visual acceptance requires new captures at compact and wide widths in EN and FA, manual reachability/font/content checks, and exact command results in the testing report.
+- No JDK/Android SDK is available locally, so Gradle was not run in this workspace. After the invalid Compose assertion import found by run `52071518389` was removed, CI run `52079343912` on commit `bb5f731` passed build/lint/JVM tests and Android UI/persistence tests on all four API 35 profiles.
+- CI captured and uploaded screenshots for this source commit. They have not been inspected manually; TalkBack, switch access, large-font, physical-device, API 21, and other accessibility/layout reviews remain open.
+- See [`TESTING_REPORT.md`](TESTING_REPORT.md) for the exact run and static-check evidence.
 
 ## Explicit exclusions
 

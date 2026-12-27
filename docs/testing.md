@@ -1,6 +1,6 @@
 # Testing and verification
 
-> Historical report for an earlier implementation at PR CI head `a15deabd4ea8b8edd4dc981478a67cc06e3afb41`. It does not verify the active visual-learning work on `arena/f8521c80-jadval-zarb`. See [the current verification report](TESTING_REPORT.md) for the failed Android-test action, the local import fix, source checks, and unrun Android gates.
+> Historical report for an earlier implementation at PR CI head `a15deabd4ea8b8edd4dc981478a67cc06e3afb41`. It does not verify the active visual-learning work on `arena/f8521c80-jadval-zarb`. See [the current verification report](TESTING_REPORT.md) for the initial Android-test compile failure, the corrected import, successful CI rerun, static checks, and remaining manual review gates.
 
 ## Test layers
 

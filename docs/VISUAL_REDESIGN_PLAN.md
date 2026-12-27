@@ -2,7 +2,7 @@
 
 **Branch:** `arena/f8521c80-jadval-zarb` (active)<br>
 **Baseline:** `c5457d9f7f2f000490a5488153e6d5bb651a4953` (`main` was at the same SHA at task start)<br>
-**Status:** implementation and tests are authored on the active branch. Previous CI run `52071518389` passed debug build/lint/JVM tests but failed compiling Android tests due to an invalid Compose assertion import; that import is removed locally but the fix is not rerun. No current screenshots or device/accessibility review exist; no PR or release was opened.
+**Status:** source commit `bb5f731` is pushed on the active branch; PR #16 is open. CI run `52079343912` passed build/lint/JVM and all four API 35 emulator profiles; screenshots were captured and uploaded. Manual screenshot/device/accessibility review remains pending; no merge or release is in scope.
 
 ## 1. Product goals
 
@@ -47,15 +47,15 @@ New learner-facing copy is added to both `values/strings.xml` and `values-fa/str
 
 ## 4. Implementation workstreams
 
-| Workstream | Planned result | Current source status | Acceptance evidence authored |
+| Workstream | Planned result | Current source status | Acceptance evidence / result |
 | --- | --- | --- | --- |
-| Curriculum model route | Every lesson displays its own corresponding visual and an activity CTA. | Implemented in `LessonModelExplorer.kt` and `CurriculumScreens.kt`. | UI test iterates all 24 lessons; not executed. |
-| Shared renderer | Reuse one exhaustive `LessonModel` dispatch in lesson and activity contexts. | `ActivityModelVisual` is shared; activity content uses `ActivityTask` and lesson view uses the lesson example. | Domain test checks all model/activity mappings; UI test renders 24 lessons and 26 activities; not executed. |
-| Answer privacy | Mask direct totals before answer; expose selected steps and post-answer explanation. | Implemented for direct-result models; groups/jumps/doubling remain incrementally exploratory. | UI tests check the hundreds result is hidden until selection and one partial product reveals independently; not executed. |
-| Home path | Keep a real mathematical model visible, recognize due skill evidence, route to skill review. | Implemented in `HomeScreen.kt` and Home call site; preview remains for returning learners. | Fresh-learner and returning-due-skill tests assert the preview; `HomeReviewUiTest` also asserts the due-skill callback; tests not executed on this branch. |
-| Compact/wide content | Wrap Home stats at 420 dp; retain shared page shell and scroll. | Implemented in source. | `HomeReviewUiTest` asserts compact wrapping; not executed. Existing API 35 profiles are baseline evidence only; new screenshot/device check is pending. |
-| Bilingual UX | Complete EN/FA string parity for new copy and model prompts. | New localized strings added. | Static XML/key/placeholder parity passed for 378 resources per locale; runtime Persian review unperformed. |
-| Math/progress invariants | Keep multiplication, mastery, timed readiness, stored identifiers unchanged. | No domain math or persistence schema change. The lesson-to-activity selector now prefers the lesson's exact model. | Existing domain regression tests plus a mapping assertion authored; not run. |
+| Curriculum model route | Every lesson displays its own corresponding visual and an activity CTA. | Implemented in `LessonModelExplorer.kt` and `CurriculumScreens.kt`. | All-24-lesson UI test passed in CI run `52079343912`. |
+| Shared renderer | Reuse one exhaustive `LessonModel` dispatch in lesson and activity contexts. | `ActivityModelVisual` is shared; activity content uses `ActivityTask` and lesson view uses the lesson example. | Domain model/activity mapping and UI tests for 24 lessons/26 activities passed in CI `52079343912`. |
+| Answer privacy | Mask direct totals before answer; expose selected steps and post-answer explanation. | Implemented for direct-result models; groups/jumps/doubling remain incrementally exploratory. | CI `52079343912` passed the hidden-hundreds-result and independently revealed partial-product UI checks. |
+| Home path | Keep a real mathematical model visible, recognize due skill evidence, route to skill review. | Implemented in `HomeScreen.kt` and Home call site; preview remains for returning learners. | Fresh-learner, returning-due-skill, and `HomeReviewUiTest` preview/callback checks passed in CI `52079343912`. |
+| Compact/wide content | Wrap Home stats at 420 dp; retain shared page shell and scroll. | Implemented in source. | Compact-wrapping UI test passed in CI `52079343912`; manual screenshot inspection remains pending. |
+| Bilingual UX | Complete EN/FA string parity for new copy and model prompts. | New localized strings added. | Static XML/key/placeholder parity passed for 378 resources per locale; runtime Persian/RTL review remains unperformed. |
+| Math/progress invariants | Keep multiplication, mastery, timed readiness, stored identifiers unchanged. | No domain math or persistence schema change. The lesson-to-activity selector now prefers the lesson's exact model. | Existing domain regression tests and mapping assertion passed in CI `52079343912`. |
 
 ## 5. Acceptance checklist
 
@@ -68,13 +68,13 @@ New learner-facing copy is added to both `values/strings.xml` and `values-fa/str
 - [x] Add bilingual resource entries and explicit semantics for newly tappable model tiles.
 - [x] Author domain and UI coverage for all 24 lessons, all 26 activities, model mapping, result masking and reveal behavior.
 - [x] Retain offline/privacy, brand/ID, persisted data, optional timer readiness, mastery gates, and release constraints.
-- [ ] Run Gradle build, unit tests, Android lint, and connected UI tests in a JDK 17 + Android SDK/API 35 environment.
-- [ ] Inspect screenshots from the new code on small phone, phone, large phone, and tablet; check Persian RTL and English LTR.
+- [x] CI run `52079343912` passed build, JVM tests, lint, and connected UI/persistence tests on all four API 35 profiles.
+- [ ] Manually inspect the CI screenshots from the new code on small phone, phone, large phone, and tablet; check Persian RTL and English LTR.
 - [ ] Perform manual TalkBack, switch access, large-font, contrast, landscape, split-screen, foldable, and physical-device/API 21 review.
-- [ ] Recheck the actual branch/PR state before any integration; no publication/merge was requested.
+- [x] Confirm PR #16 is open from the active branch; merge and release remain out of scope.
 
-## 6. Verification blockers and next step
+## 6. Verification status and remaining review
 
-At task start the local branch and `main` were at baseline SHA `c5457d9…`; the worktree was clean. The environment contains no `java`, `javac`, `sdkmanager`, `adb`, Android SDK path, or Java/Android environment variable. Therefore, authored tests are not reported as passing. GitHub API returned a successful baseline CI run attached to `c5457d9…`, but returned a creation timestamp later than the authoritative session date, and the run predates these edits; it is not used as acceptance evidence. A previous Actions artifact download ended with `EOF`, and no image was visually reviewed.
+No Java/JDK or Android SDK tools are available locally, so Gradle was not run in this workspace. The corrected source was validated by CI run `52079343912` on commit `bb5f731`: build, lint, JVM tests, and connected UI/persistence tests passed on `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet` (API 35). CI screenshot capture and artifact upload succeeded. Static checks and exact limits are recorded in [`TESTING_REPORT.md`](TESTING_REPORT.md).
 
-**Next step:** use a configured Android/JDK environment to run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:connectedDebugAndroidTest`, collect new screenshots, inspect them in both locales at compact and wide widths, then report exact outcomes. Do not infer visual quality or accessibility from a successful build/test alone.
+**Next step:** manually inspect the uploaded screenshots in both locales at compact and wide sizes, then complete device/accessibility review. A successful build/test does not establish visual quality or accessibility.
