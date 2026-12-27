@@ -3,14 +3,15 @@
 **Updated:** 2026-12-20 (UTC)<br>
 **Active branch:** `arena/f8521c80-jadval-zarb`<br>
 **Base:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
-**Source commit verified by CI:** `bb5f731f2d5344d3d1a98e1f5bec890051ab8353`<br>
+**Code commit:** `bb5f731f2d5344d3d1a98e1f5bec890051ab8353`<br>
+**PR head tested by run `52080538355`:** `b6bda6f3f1eb634f0f7544683f4f1b72e4b44ef1`<br>
 **Pull request:** [#16](https://github.com/has2sanbaba/Jadval-zarb/pull/16) is open for review.
 
 ## Failed action and successful repair
 
 The earlier GitHub Actions run [`52071518389`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52071518389) on head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed debug build, lint, and JVM tests, but all four API 35 emulator jobs failed before instrumentation tests ran. `:app:compileDebugAndroidTestKotlin` could not resolve `androidx.compose.ui.test.assertDoesNotExist` imported by `HomeReviewUiTest.kt`.
 
-The import was removed; the assertion call remains, matching the existing Compose UI tests. The follow-up CI run [`52079343912`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52079343912) on source commit `bb5f731` passed:
+The import was removed; the assertion call remains, matching the existing Compose UI tests. The first follow-up CI run [`52079343912`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52079343912) on code commit `bb5f731` passed. Subsequent PR-head run [`52080538355`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52080538355) on `b6bda6f` also passed:
 
 - `Build, lint, and unit tests` — passed.
 - Emulator UI, persistence, and screenshots — passed on all four API 35 profiles: `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet`.

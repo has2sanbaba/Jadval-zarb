@@ -3,13 +3,13 @@
 **Baseline inspected:** `c5457d9f7f2f000490a5488153e6d5bb651a4953` (`main` and the active work branch at audit start)<br>
 **Working branch:** `arena/f8521c80-jadval-zarb` (active; source commit `bb5f731` is pushed; PR #16 is open)<br>
 **Scope:** Home, learning path, all lesson routes, activity library and sessions, practice, progress, settings, shared Compose components, English/Persian resources, state routing, and available UI tests.<br>
-**Evidence limit:** This container has no `java`, JDK, Android SDK, `adb`, or emulator, so Gradle was not run locally. Earlier run `52071518389` exposed an invalid Compose assertion import; after its removal, CI run `52079343912` passed build/lint/JVM tests and all four API 35 emulator profiles. CI screenshots were captured and uploaded, but have not been visually inspected manually. TalkBack, switch-access, and physical-device review remain open.
+**Evidence limit:** This container has no `java`, JDK, Android SDK, `adb`, or emulator, so Gradle was not run locally. Earlier run `52071518389` exposed an invalid Compose assertion import; after its removal, CI run `52080538355` passed build/lint/JVM tests and all four API 35 emulator profiles. CI screenshots were captured and uploaded, but have not been visually inspected manually. TalkBack, switch-access, and physical-device review remain open.
 
 ## Summary
 
 Zarbiqo already has a privacy-preserving, bilingual Compose app, 24 authored lessons, 26 activity entries, a multiplication engine, progress tracking, and several useful controls. The issue was not a lack of screens: the lesson route did not bring the lesson's own mathematical model into view, and a number of activity visuals showed the final answer before the learner chose one. The home route also emphasized text and shortcuts over a visible mathematical idea, and its three-metric row could become cramped on a phone.
 
-This branch adds a shared lesson/activity model renderer, places it in every lesson using that lesson's worked example, masks direct answers until a choice is made, reveals selected place-value steps for exploratory models, keeps a local equal-groups preview visible on Home for new and returning learners, adapts home statistics at narrow widths, and routes due skill reviews from Home to a due activity. CI run `52079343912` passed the build, lint, JVM, and API 35 emulator test matrix, with screenshot capture/upload. Manual visual, device, and accessibility review remains pending; CI is not evidence of those reviews.
+This branch adds a shared lesson/activity model renderer, places it in every lesson using that lesson's worked example, masks direct answers until a choice is made, reveals selected place-value steps for exploratory models, keeps a local equal-groups preview visible on Home for new and returning learners, adapts home statistics at narrow widths, and routes due skill reviews from Home to a due activity. CI run `52080538355` passed the build, lint, JVM, and API 35 emulator test matrix, with screenshot capture/upload. Manual visual, device, and accessibility review remains pending; CI is not evidence of those reviews.
 
 ## Route-by-route audit
 
@@ -73,7 +73,7 @@ Touch-size tokens and adaptive shell code exist, but code is not a TalkBack test
 
 ## Verification state after the source edits
 
-- **Automated verification passed:** CI run `52079343912` on source commit `bb5f731` passed build/lint/JVM tests and all four API 35 emulator profiles. UI, persistence, and screenshot-capture steps succeeded.
+- **Automated verification passed:** CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM tests and all four API 35 emulator profiles. UI, persistence, and screenshot-capture steps succeeded.
 - **Local gates unavailable:** Java/JDK and Android SDK tools are absent, so Gradle was not run locally.
 - **Manual review still open:** CI screenshots were captured and uploaded but have not been visually inspected. TalkBack, switch access, large text, contrast, RTL rendering, and physical-device/API 21 review remain pending.
 

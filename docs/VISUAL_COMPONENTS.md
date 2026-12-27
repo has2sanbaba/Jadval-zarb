@@ -2,7 +2,7 @@
 
 **Implementation location:** `app/src/main/java/com/zarbiqo/app/presentation/ui/`<br>
 **Audience:** product/design/engineering handoff for the lesson and activity redesign.<br>
-**Evidence status:** source and automated tests passed CI run `52079343912` on commit `bb5f731`, including four API 35 emulator profiles. CI screenshot capture/upload succeeded; screenshots have not been manually inspected, and accessibility-service/device review remains open.
+**Evidence status:** source and automated tests passed CI run `52080538355` on PR head `b6bda6f`, including four API 35 emulator profiles. CI screenshot capture/upload succeeded; screenshots have not been manually inspected, and accessibility-service/device review remains open.
 
 ## Component map
 

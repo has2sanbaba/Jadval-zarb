@@ -3,7 +3,7 @@
 **Source baseline:** `c5457d9f7f2f000490a5488153e6d5bb651a4953` on active branch `arena/f8521c80-jadval-zarb`.<br>
 **Post-change review:** source at commit `bb5f731` in `CurriculumScreens.kt`, `LessonModelExplorer.kt`, `HomeScreen.kt`, `LearningViewModel.kt`, and both locale resource files.<br>
 **Method:** enumerate the actual `CurriculumCatalog.lessons`, `ActivityCatalog.activities`, and `LessonModel` dispatch; trace entry points and mathematical data. No screen was counted as “working” merely because it exists.<br>
-**Boundary:** this is not a manual visual/device review. No local JDK/Android SDK/emulator is available, so Gradle was not run locally. After the invalid import found by run `52071518389` was removed, CI run `52079343912` passed build/lint/JVM tests and all four API 35 emulator profiles. CI screenshots were captured/uploaded, but have not been inspected manually.
+**Boundary:** this is not a manual visual/device review. No local JDK/Android SDK/emulator is available, so Gradle was not run locally. After the invalid import found by run `52071518389` was removed, CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM tests and all four API 35 emulator profiles. CI screenshots were captured/uploaded, but have not been inspected manually.
 
 ## Lesson audit (24/24)
 
@@ -76,7 +76,7 @@ Every lesson has a bilingual objective, explanation, worked example, prior-learn
 - Focused tests check that the hundreds model masks its total until answer selection and that a partial-product tile reveals only its own product and updates its accessibility description.
 - Existing math-domain tests still cover exact products, ×11 carry, ×9 limits, decomposition, compensation, written products, and two-digit line-intersection traces.
 
-These checks are implemented in source. CI run `52079343912` passed the JVM, Compose/Android UI, and math-domain test suites; see [`TESTING_REPORT.md`](TESTING_REPORT.md) for the run and its evidence limits.
+These checks are implemented in source. CI run `52080538355` passed the JVM, Compose/Android UI, and math-domain test suites; see [`TESTING_REPORT.md`](TESTING_REPORT.md) for the run and its evidence limits.
 
 ## Residual learning/design risks
 

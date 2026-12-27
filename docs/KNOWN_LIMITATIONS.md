@@ -3,11 +3,11 @@
 **Updated:** 2026-12-20 (UTC)<br>
 **Active branch:** `arena/f8521c80-jadval-zarb` (PR #16 open)<br>
 **Base:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
-**Current evidence:** static checks passed. CI run `52079343912` on source commit `bb5f731` passed build/lint/JVM tests and all four API 35 emulator profiles. It follows run `52071518389`, which exposed an invalid Compose assertion import; that import was removed. CI screenshot capture passed, but images have not been reviewed manually, and no TalkBack, switch-access, or physical-device review has been completed. See [`TESTING_REPORT.md`](TESTING_REPORT.md).
+**Current evidence:** static checks passed. CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM tests and all four API 35 emulator profiles. It follows the initial failure in `52071518389`, which exposed an invalid Compose assertion import; that import was removed. CI screenshot capture passed, but images have not been reviewed manually, and no TalkBack, switch-access, or physical-device review has been completed. See [`TESTING_REPORT.md`](TESTING_REPORT.md).
 
 ## Current visual-learning changes
 
-- The 24 lesson and 26 activity source routes use the shared model renderer and localized copy; CI run `52079343912` passed the catalog-iteration tests. Home's equal-groups preview remains visible to new and returning learners while its recommendation/action still responds to progress.
+- The 24 lesson and 26 activity source routes use the shared model renderer and localized copy; CI run `52080538355` passed the catalog-iteration tests. Home's equal-groups preview remains visible to new and returning learners while its recommendation/action still responds to progress.
 - The activity's direct answer fields are masked before a choice in answer-based models. A child can still infer an answer from the visible mathematics; this is guided learning, not a controlled or validated assessment.
 - Group builders, repeated jumps, and successive doubling deliberately show the result of the learner's current construction. They are exploratory models, not hidden-answer exam items.
 - Several place-value visuals remain symbolic text/equations rather than manipulable base-ten blocks. Arrays use unit cells; the area box represents place-value products and is not drawn to scale.
@@ -18,9 +18,9 @@
 ## Environment and evidence limits
 
 - `java`, `javac`, `sdkmanager`, and `adb` are absent from `PATH`; `JAVA_HOME`, `ANDROID_HOME`, and `ANDROID_SDK_ROOT` are unset. The current worktree has not been built or tested locally.
-- GitHub Actions run `52071518389` on previous head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed build/lint/JVM tests but all four API 35 emulator jobs failed at `:app:compileDebugAndroidTestKotlin` because of the unresolved `androidx.compose.ui.test.assertDoesNotExist` import in `HomeReviewUiTest.kt`. After removing it, run `52079343912` on source commit `bb5f731` passed build/lint/JVM tests and all four emulator profiles.
+- GitHub Actions run `52071518389` on previous head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed build/lint/JVM tests but all four API 35 emulator jobs failed at `:app:compileDebugAndroidTestKotlin` because of the unresolved `androidx.compose.ui.test.assertDoesNotExist` import in `HomeReviewUiTest.kt`. After removing it, run `52079343912` on code commit `bb5f731` passed, and run `52080538355` on PR head `b6bda6f` also passed build/lint/JVM tests and all four emulator profiles.
 - GitHub's successful run `51465948747` is attached to baseline `c5457d9…` and predates the visual redesign. Its returned timestamp is anomalous relative to the authoritative session date. It does not validate this worktree.
-- Run `51365794561` on `bf686a9` belongs to an earlier branch snapshot and is historical only. Report `52071518389` as the initial failure and `52079343912` as the successful rerun on the corrected source.
+- Run `51365794561` on `bf686a9` belongs to an earlier branch snapshot and is historical only. Report `52071518389` as the initial failure, `52079343912` as the first successful rerun, and `52080538355` as a successful verification of PR head `b6bda6f`.
 - The attempted download of the older `zarbiqo-release-test-evidence` artifact from run `51727901122` ended with `EOF`; the images were not available for inspection.
 
 ## Product, math, and learning-method limits
@@ -41,7 +41,7 @@
 
 ## Next verification steps
 
-1. Manually inspect the screenshots attached to CI run `52079343912` in English LTR and Persian RTL; check model values, masking/reveal, equation direction, clipping, number formatting, Home statistics and due-review routing.
+1. Manually inspect the screenshots attached to CI run `52080538355` in English LTR and Persian RTL; check model values, masking/reveal, equation direction, clipping, number formatting, Home statistics and due-review routing.
 2. Complete manual TalkBack/switch-access, large-font, contrast, keyboard/focus, orientation, API 21, and device review; record actual devices and results.
 3. Consider richer but bounded place-value manipulatives only if they improve comprehension without obscuring place labels or making visuals dense.
 4. Reassess mastery/review policy with learner/accessibility feedback before claiming broad suitability or educational efficacy.
