@@ -261,6 +261,7 @@ class LearnerJourneyUiTest {
         composeRule.onNodeWithTag("settings_confirm_delete").performClick()
         composeRule.onNodeWithTag("back_button").performClick()
         composeRule.onNodeWithTag("home_primary_action").assertExists()
+        composeRule.onNodeWithTag("home_model_preview").assertExists()
     }
 
     private fun answerCurrentQuestionCorrectly(viewModel: LearningViewModel) {

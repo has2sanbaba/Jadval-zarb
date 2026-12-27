@@ -1,5 +1,6 @@
 package com.zarbiqo.app.presentation.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -68,6 +69,20 @@ class LocalizedAppScreenshotTest {
 
     private fun captureLearningScreens(language: String) {
         val viewModel = ViewModelProvider(composeRule.activity)[LearningViewModel::class.java]
+        val expectedHomeDescription = if (language == "fa") {
+            "سه گروهِ مساوی داریم و در هر گروه چهار چیز است؛ روی‌هم دوازده چیز می‌شود."
+        } else {
+            "Three equal groups, with four objects in each group, make twelve altogether."
+        }
+        val homeDescription = composeRule.onNodeWithTag("home_model_preview")
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription]
+            .joinToString()
+        assertTrue(
+            "Home model accessibility copy is localized for $language",
+            homeDescription.contains(expectedHomeDescription),
+        )
+
         composeRule.onNodeWithTag("home_memory_button").performScrollTo().performClick()
         val game = requireNotNull(viewModel.state.value.memoryGame)
         val equation = game.cards.first { it.showsEquation }
@@ -79,6 +94,10 @@ class LocalizedAppScreenshotTest {
 
         composeRule.onNodeWithTag("nav_learn").performClick()
         composeRule.onNodeWithTag("lesson_start_0").performScrollTo().performClick()
+        composeRule.onNodeWithTag("lesson_model_panel").assertExists()
+        composeRule.onNodeWithTag("activity_model_visual").assertExists()
+        val expectedModelTitle = if (language == "fa") "ایده را با یک مدل ببین" else "See the idea in a model"
+        composeRule.onNodeWithText(expectedModelTitle).assertExists()
         capture("lesson-equal-groups-$language.png")
         repeat(3) { composeRule.onNodeWithTag("lesson_next").performScrollTo().performClick() }
         capture("lesson-skill-check-$language.png")

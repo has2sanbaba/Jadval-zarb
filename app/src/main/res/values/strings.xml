@@ -38,9 +38,11 @@
     <string name="home_recommendation_title">Your next step</string>
     <string name="home_begin_title">Start with the idea of equal groups</string>
     <string name="home_begin_body">See how groups, repeated addition and an array describe the same multiplication.</string>
+    <string name="home_model_caption">Three equal groups of four</string>
+    <string name="home_model_accessibility">Three equal groups, with four objects in each group, make twelve altogether.</string>
     <string name="home_continue_title">Pick up where you left off</string>
-    <string name="home_review_title">A few facts are ready for review</string>
-    <string name="home_review_body">A short recall session can help you check what still feels clear.</string>
+    <string name="home_review_title">Choose a fact or skill to review</string>
+    <string name="home_review_body">Use a short review to revisit the practice that is ready today.</string>
     <string name="home_quick_check">Take a friendly learning check</string>
     <string name="home_quick_check_body">Five low-pressure questions help suggest a useful starting point. You can skip it.</string>
     <string name="home_explore">Explore</string>
@@ -291,6 +293,9 @@
     <string name="home_activities">Explore interactive activities</string>
     <string name="curriculum_path_subtitle">Six connected stages move from equal groups to independent strategy choice and review.</string>
     <string name="curriculum_progress_explainer">Learn the idea first. Each stage includes short lessons, hands-on models, guided hints, and independent checks.</string>
+    <string name="curriculum_model_title">See the idea in a model</string>
+    <string name="curriculum_model_hint">Try the controls. Notice what changes and what stays the same.</string>
+    <string name="curriculum_model_try_activity">Explore with a challenge</string>
     <string name="curriculum_mastery_rule" formatted="false">Mastery needs at least 5 attempts, 80% accuracy, and 3 correct unhinted sessions at least 4 hours apart. A hint helps learning but does not count as independent mastery evidence.</string>
     <string name="curriculum_stage_progress">%1$s of %2$s skills mastered</string>
     <string name="curriculum_stage_open">Available</string>
@@ -307,7 +312,7 @@
     <string name="activities_title">Interactive learning activities</string>
     <string name="activities_subtitle">Choose a model, explore a strategy, and answer at your own pace. No timer or public score.</string>
     <string name="activities_open_library">Open activity library</string>
-    <string name="activities_review_due">Review %1$s skills that are due</string>
+    <string name="activities_review_due">Review due skills (%1$s)</string>
     <string name="activities_no_session">Choose an activity to begin.</string>
     <string name="activity_optional_badge">Optional</string>
     <string name="activity_optional_notice">Optional visual extension. Try the place-value method too; no one method is required.</string>
@@ -315,6 +320,16 @@
     <string name="activity_task_number">Challenge %1$s of %2$s</string>
     <string name="activity_progress_label">Explore, then choose an answer</string>
     <string name="activity_model_title">Explore the model</string>
+    <string name="activity_model_answer_after_try">Use the model, then choose an answer. A worked explanation follows your choice.</string>
+    <string name="activity_reveal_partial_product">Tap to reveal the partial product for %1$s times %2$s.</string>
+    <string name="activity_partial_product_revealed">Partial product: %1$s times %2$s equals %3$s.</string>
+    <string name="activity_tap_partial_product">Tap a box to reveal its partial product.</string>
+    <string name="activity_next_model_step">Show the next step</string>
+    <string name="activity_model_step_number">Step %1$s of %2$s</string>
+    <string name="activity_select_friendly_ten">Choose a friendly ten to round to.</string>
+    <string name="activity_round_to">Round to %1$s</string>
+    <string name="activity_next_diagonal">Show the next diagonal</string>
+    <string name="model_unknown">?</string>
     <string name="activity_choose_answer">Choose the total</string>
     <string name="activity_feedback_correct">Correct. Explain the connection in your own words.</string>
     <string name="activity_feedback_correct_hint">Correct. You used a hint this time; that is useful practice, not independent mastery evidence.</string>
@@ -358,6 +373,7 @@
     <string name="topbar_title_activities">Activities</string>
     <string name="topbar_title_activity">Learning activity</string>
     <string name="activity_fingers_formula">%1$s tens + %2$s ones = %3$s</string>
+    <string name="activity_five_from_ten_model">One ten is two equal groups of five. Taking half leaves one group of five.</string>
     <string name="activity_place_value_tens">%1$s ones become %2$s tens, which is %3$s.</string>
     <string name="activity_written_algorithm_note">Multiply by each digit, keep each partial product aligned to its place, then add the rows.</string>
     <string name="activity_written_row">Digit %1$s at place %2$s gives row %3$s.</string>

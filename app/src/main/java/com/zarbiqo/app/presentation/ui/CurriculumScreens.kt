@@ -1,5 +1,6 @@
 package com.zarbiqo.app.presentation.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +16,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zarbiqo.app.R
@@ -180,6 +184,11 @@ internal fun CurriculumLessonScreen(
             )
             SkillStatusCardText(state = state, skillId = lesson.id, progress = progress)
         }
+        LessonModelExplorer(
+            state = state,
+            lesson = lesson,
+            onOpenActivity = onOpenActivity,
+        )
         LearningCard {
             Text(stringResource(R.string.curriculum_misconception_title), style = MaterialTheme.typography.titleMedium)
             Text(
@@ -369,7 +378,15 @@ internal fun LearningActivityScreen(
                     ),
                 )
             }
-            ActivityModelVisual(state = state, task = task, taskIndex = session.taskIndex)
+            LearningCard(modifier = Modifier.testTag("activity_model_card")) {
+                ActivityModelVisual(
+                    state = state,
+                    task = task,
+                    taskIndex = session.taskIndex,
+                    revealAnswer = session.selectedAnswer != null,
+                    showTryPrompt = true,
+                )
+            }
             LearningCard {
                 if (session.hintRevealed) {
                     Text(
@@ -430,10 +447,6 @@ internal fun LearningActivityScreen(
                             style = MaterialTheme.typography.bodyLarge,
                         )
                         Text(
-                            formatNumerals(state, task.solution.forLanguage(state.preferences.languageCode)),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        Text(
                             stringResource(R.string.curriculum_misconception_title),
                             style = MaterialTheme.typography.titleSmall,
                         )
@@ -448,6 +461,11 @@ internal fun LearningActivityScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    Text(
+                        formatNumerals(state, task.solution.forLanguage(state.preferences.languageCode)),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.testTag("activity_solution"),
+                    )
                     PrimaryAction(
                         label = stringResource(if (session.taskIndex + 1 < total) R.string.action_next_question else R.string.action_finish),
                         onClick = onAdvance,
@@ -523,64 +541,97 @@ private fun SkillStatusCardText(state: AppUiState, skillId: String, progress: Sk
 }
 
 @Composable
-private fun ActivityModelVisual(state: AppUiState, task: ActivityTask, taskIndex: Int) {
+internal fun ActivityModelVisual(
+    state: AppUiState,
+    task: ActivityTask,
+    taskIndex: Int,
+    revealAnswer: Boolean,
+    showTryPrompt: Boolean,
+) {
     val a = task.challenge.first
     val b = task.challenge.second
-    LearningCard {
+    val unknown = stringResource(R.string.model_unknown)
+    Column(
+        modifier = Modifier.testTag("activity_model_visual"),
+        verticalArrangement = Arrangement.spacedBy(ZarbiqoTokens.cardSpacing),
+    ) {
         Text(stringResource(R.string.activity_model_title), style = MaterialTheme.typography.titleMedium)
+        if (showTryPrompt && !revealAnswer) {
+            Text(
+                stringResource(R.string.activity_model_answer_after_try),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         when (task.activity.model) {
-            LessonModel.EQUAL_GROUPS -> EqualGroupsBuilder(state, task, taskIndex)
-            LessonModel.ARRAY_COMMUTATIVE, LessonModel.AREA_GRID -> ArrayArchitect(state, task, taskIndex)
-            LessonModel.NUMBER_LINE -> NumberLineExplorer(state, task, taskIndex)
-            LessonModel.DOUBLING -> DoublingMachine(state, task, taskIndex)
-            LessonModel.NINE_METHODS -> if (task.activity.id == "finger-nine-challenge") {
-                FingerNineVisual(state, b)
-            } else {
-                NinePatternVisual(state, b)
+            LessonModel.EQUAL_GROUPS, LessonModel.ZERO_ONE, LessonModel.REAL_LIFE -> {
+                if (task.activity.model == LessonModel.REAL_LIFE) {
+                    Text(
+                        formatNumerals(state, task.prompt.forLanguage(state.preferences.languageCode)),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                EqualGroupsBuilder(
+                    state,
+                    task,
+                    taskIndex,
+                    startAtExample = revealAnswer && !showTryPrompt,
+                )
             }
-            LessonModel.ELEVEN_CARRY -> ElevenBuilderVisual(state, a)
-            LessonModel.DISTRIBUTIVE, LessonModel.PARTIAL_PRODUCTS -> PartialProductsVisual(state, task)
-            LessonModel.COMPENSATION -> CompensationVisual(state, task)
-            LessonModel.AREA_BOX -> AreaBoxVisual(state, task)
-            LessonModel.STANDARD_ALGORITHM -> StandardAlgorithmVisual(state, task)
-            LessonModel.STANDARD_AND_INTERSECTION -> IntersectionVisual(state, task)
-            LessonModel.REAL_LIFE -> Text(
-                formatNumerals(state, task.prompt.forLanguage(state.preferences.languageCode)),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            LessonModel.ZERO_ONE -> EquationDisplay(
-                "${formatNumber(state, a)} × ${formatNumber(state, b)} = ${formatNumberLong(state, task.correctAnswer)}",
-            )
-            LessonModel.FIVE_FROM_TEN -> EquationDisplay(
-                "${formatNumber(state, a)} × ${formatNumber(state, 10)} ÷ ${formatNumber(state, 2)} = ${formatNumberLong(state, task.correctAnswer)}",
-            )
+            LessonModel.ARRAY_COMMUTATIVE, LessonModel.AREA_GRID -> ArrayArchitect(state, task, taskIndex, revealAnswer)
+            LessonModel.NUMBER_LINE -> NumberLineExplorer(state, task, taskIndex)
+            LessonModel.DOUBLING, LessonModel.DOUBLE_TWICE, LessonModel.TRIPLE_DOUBLING ->
+                DoublingMachine(state, task, taskIndex)
+            LessonModel.NINE_METHODS -> {
+                val multiplier = when {
+                    a == 9 -> b
+                    b == 9 -> a
+                    else -> b
+                }
+                if (task.activity.id == "finger-nine-challenge") {
+                    FingerNineVisual(state, multiplier, revealAnswer)
+                } else {
+                    NinePatternVisual(state, multiplier, revealAnswer)
+                }
+            }
+            LessonModel.ELEVEN_CARRY -> ElevenBuilderVisual(state, task.activity.id, a, revealAnswer, taskIndex)
+            LessonModel.DISTRIBUTIVE, LessonModel.PARTIAL_PRODUCTS ->
+                PartialProductsVisual(state, task, revealAnswer, taskIndex)
+            LessonModel.COMPENSATION -> CompensationVisual(state, task, revealAnswer, taskIndex)
+            LessonModel.AREA_BOX -> AreaBoxVisual(state, task, revealAnswer, taskIndex)
+            LessonModel.STANDARD_ALGORITHM -> StandardAlgorithmVisual(state, task, revealAnswer, taskIndex)
+            LessonModel.STANDARD_AND_INTERSECTION -> IntersectionVisual(state, task, revealAnswer, taskIndex)
+            LessonModel.FIVE_FROM_TEN -> FiveFromTenVisual(state, task, revealAnswer)
             LessonModel.PLACE_VALUE_TEN -> Text(
                 stringResource(
                     R.string.activity_place_value_tens,
                     formatNumber(state, a),
                     formatNumber(state, a),
-                    formatNumberLong(state, task.correctAnswer),
+                    if (revealAnswer) formatNumberLong(state, task.correctAnswer) else unknown,
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            LessonModel.DOUBLE_TWICE -> DoublingMachine(state, task, taskIndex)
-            LessonModel.TRIPLE_DOUBLING -> DoublingMachine(state, task, taskIndex)
             LessonModel.BUILD_FROM_FACTS -> EquationDisplay(
-                "${formatNumber(state, a)} × ${formatNumber(state, b)} = ${formatNumber(state, a - 1)} × ${formatNumber(state, b)} + ${formatNumber(state, b)}",
+                "${formatNumber(state, a)} × ${formatNumber(state, b)} = " +
+                    "${formatNumber(state, a - 1)} × ${formatNumber(state, b)} + ${formatNumber(state, b)}",
             )
             LessonModel.TWELVE_DECOMPOSE -> EquationDisplay(
-                "${formatNumber(state, 12)} × ${formatNumber(state, b)} = ${formatNumber(state, 10)} × ${formatNumber(state, b)} + ${formatNumber(state, 2)} × ${formatNumber(state, b)}",
+                "${formatNumber(state, 12)} × ${formatNumber(state, b)} = " +
+                    "${formatNumber(state, 10)} × ${formatNumber(state, b)} + " +
+                    "${formatNumber(state, 2)} × ${formatNumber(state, b)}",
             )
             LessonModel.PLACE_VALUE_HUNDRED -> {
                 val hundredsPerGroup = b / 100
                 val totalHundreds = MultiplicationEngine.wholeNumberProduct(a, hundredsPerGroup)
+                val shownHundreds = if (revealAnswer) formatNumberLong(state, totalHundreds) else unknown
+                val shownProduct = if (revealAnswer) formatNumberLong(state, task.correctAnswer) else unknown
                 Text(
                     stringResource(
                         R.string.activity_hundred_groups,
                         formatNumber(state, a),
                         formatNumber(state, hundredsPerGroup),
-                        formatNumberLong(state, totalHundreds),
-                        formatNumberLong(state, task.correctAnswer),
+                        shownHundreds,
+                        shownProduct,
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.testTag("activity_hundred_groups"),
@@ -588,17 +639,46 @@ private fun ActivityModelVisual(state: AppUiState, task: ActivityTask, taskIndex
                 EquationDisplay(
                     "${formatNumber(state, a)} × ${formatNumber(state, b)} = " +
                         "${formatNumber(state, a)} × ${formatNumber(state, hundredsPerGroup)} × ${formatNumber(state, 100)} = " +
-                        "${formatNumberLong(state, totalHundreds)} × ${formatNumber(state, 100)} = ${formatNumberLong(state, task.correctAnswer)}",
+                        "${shownHundreds} × ${formatNumber(state, 100)} = ${shownProduct}",
                 )
             }
-            LessonModel.FACT_FAMILY -> EquationDisplay(
-                "${formatNumber(state, a)} × ${formatNumber(state, b)} = ${formatNumberLong(state, task.correctAnswer)}; " +
-                    "${formatNumberLong(state, task.correctAnswer)} ÷ ${formatNumber(state, a)} = ${formatNumber(state, b)}",
-            )
-            LessonModel.STRATEGY_CHOICE -> StrategyChoiceVisual(state, task, taskIndex)
+            LessonModel.FACT_FAMILY -> {
+                val product = if (revealAnswer) formatNumberLong(state, task.correctAnswer) else unknown
+                EquationDisplay(
+                    "${formatNumber(state, a)} × ${formatNumber(state, b)} = $product; " +
+                        "$product ÷ ${formatNumber(state, a)} = ${formatNumber(state, b)}",
+                )
+            }
+            LessonModel.STRATEGY_CHOICE -> StrategyChoiceVisual(state, task, taskIndex, revealAnswer)
             LessonModel.SPACED_REVIEW -> SpacedReviewVisual(state, task)
         }
     }
+}
+
+@Composable
+private fun FiveFromTenVisual(state: AppUiState, task: ActivityTask, revealAnswer: Boolean) {
+    val unknown = stringResource(R.string.model_unknown)
+    Text(stringResource(R.string.activity_five_from_ten_model), style = MaterialTheme.typography.bodyMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        repeat(2) { half ->
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (half == 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer)
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                repeat(5) {
+                    Box(Modifier.size(13.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                }
+            }
+        }
+    }
+    EquationDisplay(
+        "${formatNumber(state, task.challenge.first)} × ${formatNumber(state, 10)} ÷ ${formatNumber(state, 2)} = " +
+            (if (revealAnswer) formatNumberLong(state, task.correctAnswer) else unknown),
+    )
 }
 
 private data class StrategyFactorSplit(
@@ -607,7 +687,7 @@ private data class StrategyFactorSplit(
 )
 
 @Composable
-private fun StrategyChoiceVisual(state: AppUiState, task: ActivityTask, taskIndex: Int) {
+private fun StrategyChoiceVisual(state: AppUiState, task: ActivityTask, taskIndex: Int, revealAnswer: Boolean) {
     var selectedStrategy by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
     val splitLabel = stringResource(R.string.activity_strategy_split)
     val compensationLabel = stringResource(R.string.activity_strategy_compensation)
@@ -632,22 +712,25 @@ private fun StrategyChoiceVisual(state: AppUiState, task: ActivityTask, taskInde
 
     val first = task.challenge.first
     val second = task.challenge.second
+    val unknown = stringResource(R.string.model_unknown)
     if (selectedStrategy == 0) {
         val split = strategyFactorSplit(first, second)
         val otherFactor = if (split.splitsFirstFactor) second else first
         val parts = split.parts.joinToString(" + ") { formatNumber(state, it) }
         val products = split.parts.joinToString(" + ") { part ->
+            if (!revealAnswer) return@joinToString unknown
             val left = if (split.splitsFirstFactor) part else first
             val right = if (split.splitsFirstFactor) second else part
             formatNumberLong(state, MultiplicationEngine.wholeNumberProduct(left, right))
         }
+        val total = if (revealAnswer) formatNumberLong(state, task.correctAnswer) else unknown
         val expandedFactor = if (split.splitsFirstFactor) {
             "($parts) × ${formatNumber(state, otherFactor)}"
         } else {
             "${formatNumber(state, otherFactor)} × ($parts)"
         }
         EquationDisplay(
-            "${formatNumber(state, first)} × ${formatNumber(state, second)} = $expandedFactor = $products = ${formatNumberLong(state, task.correctAnswer)}",
+            "${formatNumber(state, first)} × ${formatNumber(state, second)} = $expandedFactor = $products = $total",
             modifier = Modifier.testTag("strategy_choice_equation"),
         )
         Text(
@@ -661,7 +744,8 @@ private fun StrategyChoiceVisual(state: AppUiState, task: ActivityTask, taskInde
         val correctionSymbol = if (trace.correction >= 0L) "+" else "−"
         val correctionAmount = if (trace.correction >= 0L) trace.correction else -trace.correction
         EquationDisplay(
-            "${formatNumber(state, friendly)} × ${formatNumber(state, second)} $correctionSymbol ${formatNumberLong(state, correctionAmount)} = ${formatNumberLong(state, trace.result)}",
+            "${formatNumber(state, friendly)} × ${formatNumber(state, second)} $correctionSymbol ${formatNumberLong(state, correctionAmount)} = " +
+                (if (revealAnswer) formatNumberLong(state, trace.result) else unknown),
             modifier = Modifier.testTag("strategy_choice_equation"),
         )
         Text(
@@ -715,11 +799,20 @@ private fun SpacedReviewVisual(state: AppUiState, task: ActivityTask) {
 }
 
 @Composable
-private fun EqualGroupsBuilder(state: AppUiState, task: ActivityTask, taskIndex: Int) {
+private fun EqualGroupsBuilder(
+    state: AppUiState,
+    task: ActivityTask,
+    taskIndex: Int,
+    startAtExample: Boolean,
+) {
     val maxGroups = task.challenge.first
     val maxItems = task.challenge.second
-    var groups by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
-    var items by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
+    var groups by rememberSaveable(task.activity.id, taskIndex, startAtExample) {
+        mutableIntStateOf(if (startAtExample) maxGroups else 0)
+    }
+    var items by rememberSaveable(task.activity.id, taskIndex, startAtExample) {
+        mutableIntStateOf(if (startAtExample) maxItems else 0)
+    }
     CounterControl(
         state = state,
         label = stringResource(R.string.activity_groups_label),
@@ -747,8 +840,12 @@ private fun EqualGroupsBuilder(state: AppUiState, task: ActivityTask, taskIndex:
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                repeat(items) {
-                    Box(Modifier.size(11.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                if (items == 0) {
+                    Text(formatNumber(state, 0), style = MaterialTheme.typography.labelSmall)
+                } else {
+                    repeat(items) {
+                        Box(Modifier.size(11.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                    }
                 }
             }
         }
@@ -801,7 +898,7 @@ private fun CounterControl(
 }
 
 @Composable
-private fun ArrayArchitect(state: AppUiState, task: ActivityTask, taskIndex: Int) {
+private fun ArrayArchitect(state: AppUiState, task: ActivityTask, taskIndex: Int, revealAnswer: Boolean) {
     var turned by rememberSaveable(task.activity.id, taskIndex) { mutableStateOf(false) }
     val rows = if (turned) task.challenge.second else task.challenge.first
     val columns = if (turned) task.challenge.first else task.challenge.second
@@ -828,9 +925,13 @@ private fun ArrayArchitect(state: AppUiState, task: ActivityTask, taskIndex: Int
         Text(stringResource(R.string.activity_turn_array))
     }
     Text(
-        stringResource(R.string.activity_array_total, formatNumberLong(state, task.correctAnswer)),
+        stringResource(
+            R.string.activity_array_total,
+            if (revealAnswer) formatNumberLong(state, task.correctAnswer) else stringResource(R.string.model_unknown),
+        ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("activity_array_total"),
     )
 }
 
@@ -887,7 +988,7 @@ private fun DoublingMachine(state: AppUiState, task: ActivityTask, taskIndex: In
 }
 
 @Composable
-private fun FingerNineVisual(state: AppUiState, multiplier: Int) {
+private fun FingerNineVisual(state: AppUiState, multiplier: Int, revealAnswer: Boolean) {
     val trace = ActivityEngine.fingerNine(multiplier)
     Text(stringResource(R.string.activity_finger_hint), style = MaterialTheme.typography.bodyMedium)
     Row(
@@ -917,32 +1018,49 @@ private fun FingerNineVisual(state: AppUiState, multiplier: Int) {
             R.string.activity_fingers_formula,
             formatNumber(state, trace.fingersToLeft),
             formatNumber(state, trace.fingersToRight),
-            formatNumber(state, trace.result),
+            if (revealAnswer) formatNumber(state, trace.result) else stringResource(R.string.model_unknown),
         ),
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("activity_fingers_formula"),
     )
 }
 
 @Composable
-private fun NinePatternVisual(state: AppUiState, multiplier: Int) {
+private fun NinePatternVisual(state: AppUiState, multiplier: Int, revealAnswer: Boolean) {
+    val nine = formatNumber(state, 9)
     Text(stringResource(R.string.activity_nine_pattern_limit), style = MaterialTheme.typography.bodySmall)
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         (1..9).forEach { n ->
             val pattern = ActivityEngine.nineDigitPattern(n)
+            val product = if (n == multiplier && !revealAnswer) {
+                stringResource(R.string.model_unknown)
+            } else {
+                formatNumber(state, pattern.displayedProduct)
+            }
             Text(
-                text = "${if (n == multiplier) "▶ " else "  "}${formatNumber(state, n)} × 9 = ${formatNumber(state, pattern.displayedProduct)}   ${formatNumber(state, pattern.tensDigit)} + ${formatNumber(state, pattern.onesDigit)} = ${formatNumber(state, pattern.sumOfDigits)}",
+                text = "${if (n == multiplier) "▶ " else "  "}${formatNumber(state, n)} × $nine = $product   ${formatNumber(state, pattern.tensDigit)} + ${formatNumber(state, pattern.onesDigit)} = ${formatNumber(state, pattern.sumOfDigits)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = if (n == multiplier) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag(if (n == multiplier) "nine_pattern_target" else "nine_pattern_row_$n"),
             )
         }
     }
 }
 
 @Composable
-private fun ElevenBuilderVisual(state: AppUiState, number: Int) {
+private fun ElevenBuilderVisual(
+    state: AppUiState,
+    activityId: String,
+    number: Int,
+    revealAnswer: Boolean,
+    taskIndex: Int,
+) {
     val trace = MultiplicationEngine.multiplyByEleven(number)
+    var carryShown by rememberSaveable(activityId, taskIndex) { mutableStateOf(false) }
+    val unknown = stringResource(R.string.model_unknown)
+    val shownCarry = if (revealAnswer || carryShown) formatNumber(state, trace.carry) else unknown
+    val shownProduct = if (revealAnswer) formatNumber(state, trace.result) else unknown
     Text(stringResource(R.string.activity_eleven_carry_note), style = MaterialTheme.typography.bodyMedium)
     EquationDisplay(
         equation = "${formatNumber(state, trace.leftDigit)} | ${formatNumber(state, trace.digitSum)} | ${formatNumber(state, number % 10)}",
@@ -952,55 +1070,140 @@ private fun ElevenBuilderVisual(state: AppUiState, number: Int) {
             R.string.activity_eleven_trace,
             formatNumber(state, trace.digitSum),
             formatNumber(state, trace.middleDigit),
-            formatNumber(state, trace.carry),
-            formatNumber(state, trace.result),
+            shownCarry,
+            shownProduct,
         ),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.primary,
     )
+    if (!revealAnswer && !carryShown) {
+        OutlinedButton(
+            onClick = { carryShown = true },
+            modifier = Modifier.fillMaxWidth().testTag("eleven_carry_step"),
+        ) {
+            Text(stringResource(R.string.activity_next_model_step))
+        }
+    }
 }
 
 @Composable
-private fun PartialProductsVisual(state: AppUiState, task: ActivityTask) {
+private fun PartialProductsVisual(state: AppUiState, task: ActivityTask, revealAnswer: Boolean, taskIndex: Int) {
     val terms = MultiplicationEngine.partialProducts(task.challenge.first, task.challenge.second)
-    terms.forEach { term ->
-        EquationDisplay(
-            equation = "${formatNumber(state, term.firstPart)} × ${formatNumber(state, term.secondPart)} = ${formatNumberLong(state, term.product)}",
-        )
+    val unknown = stringResource(R.string.model_unknown)
+    var revealedMask by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
+    if (!revealAnswer) {
+        Text(stringResource(R.string.activity_tap_partial_product), style = MaterialTheme.typography.bodySmall)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        terms.forEachIndexed { index, term ->
+            val revealed = revealAnswer || revealedMask and (1 shl index) != 0
+            val first = formatNumber(state, term.firstPart)
+            val second = formatNumber(state, term.secondPart)
+            val product = if (revealed) formatNumberLong(state, term.product) else unknown
+            val description = if (revealed) {
+                stringResource(R.string.activity_partial_product_revealed, first, second, product)
+            } else {
+                stringResource(R.string.activity_reveal_partial_product, first, second)
+            }
+            Card(
+                onClick = { revealedMask = revealedMask or (1 shl index) },
+                enabled = !revealAnswer && !revealed,
+                modifier = Modifier.fillMaxWidth()
+                    .semantics { contentDescription = description }
+                    .testTag("partial_product_$index"),
+                shape = ZarbiqoTokens.cardShape(LocalFriendlyPresentation.current),
+                colors = CardDefaults.cardColors(
+                    containerColor = if (revealed) MaterialTheme.colorScheme.primaryContainer
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+            ) {
+                Text(
+                    "$first × $second = $product",
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Ltr),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
     Text(
-        stringResource(R.string.activity_partial_total, formatNumberLong(state, task.correctAnswer)),
+        stringResource(
+            R.string.activity_partial_total,
+            if (revealAnswer) formatNumberLong(state, task.correctAnswer) else unknown,
+        ),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
     )
 }
 
 @Composable
-private fun CompensationVisual(state: AppUiState, task: ActivityTask) {
-    val friendly = ((task.challenge.first + 5) / 10) * 10
-    val trace = MultiplicationEngine.compensate(task.challenge.first, task.challenge.second, friendly)
+private fun CompensationVisual(state: AppUiState, task: ActivityTask, revealAnswer: Boolean, taskIndex: Int) {
+    val first = task.challenge.first
+    val second = task.challenge.second
+    val lowerTen = (first / 10) * 10
+    val upperTen = ((first + 9) / 10) * 10
+    val nearestTen = ((first + 5) / 10) * 10
+    var friendly by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(nearestTen) }
+    val unknown = stringResource(R.string.model_unknown)
+    Text(stringResource(R.string.activity_select_friendly_ten), style = MaterialTheme.typography.bodyMedium)
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        listOf(lowerTen, upperTen).distinct().forEach { choice ->
+            val label = stringResource(R.string.activity_round_to, formatNumber(state, choice))
+            FilterChip(
+                selected = friendly == choice,
+                onClick = { friendly = choice },
+                label = { Text(formatNumber(state, choice)) },
+                modifier = Modifier.semantics { contentDescription = label }
+                    .testTag("compensation_friendly_$choice"),
+            )
+        }
+    }
+    val trace = MultiplicationEngine.compensate(first, second, friendly)
     val correctionSymbol = if (trace.correction >= 0L) "+" else "−"
-    val correctionAmount = if (trace.correction >= 0L) trace.correction else -trace.correction
+    val correctionAmount = kotlin.math.abs(trace.correction)
     EquationDisplay(
-        equation = "${formatNumber(state, friendly)} × ${formatNumber(state, task.challenge.second)} $correctionSymbol ${formatNumberLong(state, correctionAmount)} = ${formatNumberLong(state, trace.result)}",
+        equation = "${formatNumber(state, friendly)} × ${formatNumber(state, second)} $correctionSymbol " +
+            "${formatNumberLong(state, correctionAmount)} = " +
+            (if (revealAnswer) formatNumberLong(state, trace.result) else unknown),
     )
     Text(stringResource(R.string.activity_compensation_note), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
-private fun AreaBoxVisual(state: AppUiState, task: ActivityTask) {
+private fun AreaBoxVisual(state: AppUiState, task: ActivityTask, revealAnswer: Boolean, taskIndex: Int) {
     val terms = MultiplicationEngine.partialProducts(task.challenge.first, task.challenge.second)
+    if (!revealAnswer) {
+        Text(stringResource(R.string.activity_tap_partial_product), style = MaterialTheme.typography.bodySmall)
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         terms.take(2).forEachIndexed { index, term ->
-            PartialProductBox(state, term.firstPart, term.secondPart, term.product, index, Modifier.weight(1f))
+            PartialProductBox(
+                state, term.firstPart, term.secondPart, term.product, index,
+                task.activity.id, taskIndex, revealAnswer, Modifier.weight(1f),
+            )
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         terms.drop(2).forEachIndexed { index, term ->
-            PartialProductBox(state, term.firstPart, term.secondPart, term.product, index + 2, Modifier.weight(1f))
+            PartialProductBox(
+                state, term.firstPart, term.secondPart, term.product, index + 2,
+                task.activity.id, taskIndex, revealAnswer, Modifier.weight(1f),
+            )
         }
     }
     Text(stringResource(R.string.activity_area_box_note), style = MaterialTheme.typography.bodySmall)
+    Text(
+        stringResource(
+            R.string.activity_partial_total,
+            if (revealAnswer) formatNumberLong(state, task.correctAnswer) else stringResource(R.string.model_unknown),
+        ),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable
@@ -1010,55 +1213,129 @@ private fun PartialProductBox(
     second: Int,
     product: Long,
     index: Int,
+    activityId: String,
+    taskIndex: Int,
+    revealAnswer: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primaryContainer).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    var revealed by rememberSaveable(activityId, taskIndex, index) { mutableStateOf(false) }
+    val shown = revealAnswer || revealed
+    val firstText = formatNumber(state, first)
+    val secondText = formatNumber(state, second)
+    val productText = formatNumberLong(state, product)
+    val description = if (shown) {
+        stringResource(R.string.activity_partial_product_revealed, firstText, secondText, productText)
+    } else {
+        stringResource(R.string.activity_reveal_partial_product, firstText, secondText)
+    }
+    Card(
+        onClick = { revealed = true },
+        enabled = !revealAnswer && !revealed,
+        modifier = modifier.sizeIn(minHeight = 90.dp)
+            .semantics { contentDescription = description }
+            .testTag("area_box_${index + 1}"),
+        shape = ZarbiqoTokens.cardShape(LocalFriendlyPresentation.current),
+        colors = CardDefaults.cardColors(
+            containerColor = if (shown) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.tertiaryContainer,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
     ) {
-        Text(stringResource(R.string.activity_box_number, formatNumber(state, index + 1)), style = MaterialTheme.typography.labelSmall)
-        Text("${formatNumber(state, first)} × ${formatNumber(state, second)}", style = MaterialTheme.typography.bodySmall)
-        Text(formatNumberLong(state, product), style = MaterialTheme.typography.titleMedium)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(stringResource(R.string.activity_box_number, formatNumber(state, index + 1)), style = MaterialTheme.typography.labelSmall)
+            Text(
+                "${formatNumber(state, first)} × ${formatNumber(state, second)}",
+                style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                if (shown) formatNumberLong(state, product) else stringResource(R.string.model_unknown),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 
 @Composable
-private fun StandardAlgorithmVisual(state: AppUiState, task: ActivityTask) {
+private fun StandardAlgorithmVisual(state: AppUiState, task: ActivityTask, revealAnswer: Boolean, taskIndex: Int) {
     val trace = MultiplicationEngine.writtenMultiplication(task.challenge.first, task.challenge.second)
+    val unknown = stringResource(R.string.model_unknown)
+    var rowsShown by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
+    val shownCount = if (revealAnswer) trace.rows.size else rowsShown
     Text(stringResource(R.string.activity_written_algorithm_note), style = MaterialTheme.typography.bodyMedium)
-    trace.rows.forEach { row ->
+    Text(
+        stringResource(
+            R.string.activity_model_step_number,
+            formatNumber(state, shownCount),
+            formatNumber(state, trace.rows.size),
+        ),
+        style = MaterialTheme.typography.labelLarge,
+    )
+    trace.rows.forEachIndexed { index, row ->
         Text(
             stringResource(
                 R.string.activity_written_row,
                 formatNumber(state, row.digit),
                 formatNumber(state, row.placeValue),
-                formatNumberLong(state, row.partialProduct),
+                if (index < shownCount) formatNumberLong(state, row.partialProduct) else unknown,
             ),
             style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.testTag("standard_algorithm_row_$index"),
         )
     }
+    val partials = trace.rows.mapIndexed { index, row ->
+        if (index < shownCount) formatNumberLong(state, row.partialProduct) else unknown
+    }.joinToString(" + ")
     EquationDisplay(
-        equation = trace.rows.joinToString(" + ") { formatNumberLong(state, it.partialProduct) } +
-            " = ${formatNumberLong(state, trace.result)}",
+        equation = "$partials = " +
+            (if (revealAnswer) formatNumberLong(state, trace.result) else unknown),
+        modifier = Modifier.testTag("standard_algorithm_equation"),
     )
+    if (!revealAnswer && rowsShown < trace.rows.size) {
+        OutlinedButton(
+            onClick = { rowsShown = (rowsShown + 1).coerceAtMost(trace.rows.size) },
+            modifier = Modifier.fillMaxWidth().testTag("standard_algorithm_step"),
+        ) {
+            Text(stringResource(R.string.activity_next_model_step))
+        }
+    }
 }
 
 @Composable
-private fun IntersectionVisual(state: AppUiState, task: ActivityTask) {
+private fun IntersectionVisual(state: AppUiState, task: ActivityTask, revealAnswer: Boolean, taskIndex: Int) {
     val trace = MultiplicationEngine.lineIntersection(task.challenge.first, task.challenge.second)
+    val unknown = stringResource(R.string.model_unknown)
+    var diagonalsShown by rememberSaveable(task.activity.id, taskIndex) { mutableIntStateOf(0) }
+    val shownCount = if (revealAnswer) trace.diagonals.size else diagonalsShown
     Text(stringResource(R.string.activity_intersection_limitation), style = MaterialTheme.typography.bodySmall)
-    trace.diagonals.forEach { diagonal ->
-        IntersectionDiagonalRow(state, diagonal)
+    trace.diagonals.forEachIndexed { index, diagonal ->
+        IntersectionDiagonalRow(state, diagonal, revealed = index < shownCount)
     }
     Text(
-        stringResource(R.string.activity_intersection_total, formatNumber(state, trace.result)),
+        stringResource(
+            R.string.activity_intersection_total,
+            if (revealAnswer) formatNumber(state, trace.result) else unknown,
+        ),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
     )
+    if (!revealAnswer && diagonalsShown < trace.diagonals.size) {
+        OutlinedButton(
+            onClick = { diagonalsShown = (diagonalsShown + 1).coerceAtMost(trace.diagonals.size) },
+            modifier = Modifier.fillMaxWidth().testTag("intersection_next_diagonal"),
+        ) {
+            Text(stringResource(R.string.activity_next_diagonal))
+        }
+    }
 }
 
 @Composable
-private fun IntersectionDiagonalRow(state: AppUiState, diagonal: IntersectionDiagonal) {
+private fun IntersectionDiagonalRow(state: AppUiState, diagonal: IntersectionDiagonal, revealed: Boolean) {
+    val unknown = stringResource(R.string.model_unknown)
     LearningCard(modifier = Modifier.testTag("intersection_place_${diagonal.place}")) {
         Text(
             stringResource(R.string.activity_diagonal_place, formatNumber(state, diagonal.place)),
@@ -1069,9 +1346,9 @@ private fun IntersectionDiagonalRow(state: AppUiState, diagonal: IntersectionDia
                 R.string.activity_diagonal_work,
                 formatNumber(state, diagonal.intersections),
                 formatNumber(state, diagonal.incomingCarry),
-                formatNumber(state, diagonal.total),
-                formatNumber(state, diagonal.digit),
-                formatNumber(state, diagonal.outgoingCarry),
+                if (revealed) formatNumber(state, diagonal.total) else unknown,
+                if (revealed) formatNumber(state, diagonal.digit) else unknown,
+                if (revealed) formatNumber(state, diagonal.outgoingCarry) else unknown,
             ),
             style = MaterialTheme.typography.bodyMedium,
         )

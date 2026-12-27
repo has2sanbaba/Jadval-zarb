@@ -1,34 +1,47 @@
 # Known limitations and verification gaps
 
-**Branch:** `arena/ff374180-jadval-zarb` (PR #12 open, ready for review)<br>
-**Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** CI run `51365794561` on `bf686a9` passed unit tests, lint, debug assembly, and all four API 35 instrumented-test profiles. Manual RTL/accessibility/API 21 review remains outstanding. The method-level Gamma comparison is complete, but it does not establish attribution, endorsement, or learning validation; see [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md) and [TESTING_REPORT.md](TESTING_REPORT.md).
+**Updated:** 2026-12-20 (UTC)<br>
+**Active branch:** `arena/f8521c80-jadval-zarb` (PR #16 open)<br>
+**Base:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
+**Current evidence:** static checks passed. CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM tests and all four API 35 emulator profiles. It follows the initial failure in `52071518389`, which exposed an invalid Compose assertion import; that import was removed. CI screenshot capture passed, but images have not been reviewed manually, and no TalkBack, switch-access, or physical-device review has been completed. See [`TESTING_REPORT.md`](TESTING_REPORT.md).
 
-## Build and runtime evidence
+## Current visual-learning changes
 
-- The workspace has no `java` executable; local Gradle cannot reach the build. Android SDK/`adb`/emulator checks are also unavailable here.
-- GitHub CI run `51263084214` on the earlier PR #11 head found Kotlin interpolation and exhaustive-`when` errors, both fixed in this branch. Subsequent runs exposed an invalid resource escape (`51267985015`), a missing Compose `clickable` import and invalid JUnit `assertThrows` calls (`51268468952`), and literal percent formatting (`51269086299`); these were corrected. Runs `51269475155` and `51271007744` surfaced UI-test fixture and strategy-text assertion problems. Run `51362581645` passed unit tests/lint/build but caught a missing `assertTextContains` import in the instrumented tests. The import was restored in `d630773`; run `51363911800` passed on that code/test head, and follow-up CI run `51365794561` on documentation-updated head `bf686a9` also passed all five jobs.
-- CI run `51365794561` passed JVM unit tests, resource compilation, lint, debug APK assembly, and the full connected test suite on `bf686a9`. Emulator coverage is limited to API 35 profiles; static source inspection is not a substitute for API 21, physical-device, accessibility, or manual localization review.
-- No API 21 device, physical-device, screenshot, TalkBack, switch-access, large-font, contrast, landscape, or foldable review has been completed for the current changes.
+- The 24 lesson and 26 activity source routes use the shared model renderer and localized copy; CI run `52080538355` passed the catalog-iteration tests. Home's equal-groups preview remains visible to new and returning learners while its recommendation/action still responds to progress.
+- The activity's direct answer fields are masked before a choice in answer-based models. A child can still infer an answer from the visible mathematics; this is guided learning, not a controlled or validated assessment.
+- Group builders, repeated jumps, and successive doubling deliberately show the result of the learner's current construction. They are exploratory models, not hidden-answer exam items.
+- Several place-value visuals remain symbolic text/equations rather than manipulable base-ten blocks. Arrays use unit cells; the area box represents place-value products and is not drawn to scale.
+- The ×9 finger/digit patterns are limited to a 1–9 multiplier. Line-intersection is optional and limited to two-digit factors; it depicts grouped diagonal arithmetic/carries, not literal line geometry or a general shortcut.
+- Automated UI tests cover Home preview/review routing and compact-stat wrapping, and CI captured new screenshots. The screenshots have not been visually inspected; TalkBack, switch access, large text, contrast, RTL shaping, focus order, landscape, foldable, split-screen, API 21, and physical-device behavior remain unverified.
+- Bilingual XML/source parity cannot establish natural Persian copy, child comprehension, correct shaping, screen-reader order, or absence of runtime clipping.
 
-## Product and learning-method limitations
+## Environment and evidence limits
 
-- Stage advancement requires every skill in all earlier stages to be mastered. Each skill's mastery requires at least five attempts, 80% accuracy, and three correct unhinted evidence sessions separated by at least four hours. This is a transparent product rule, not a validated instructional threshold, and may be too restrictive for some learners.
-- The optional timer requires at least ten fact answers at 80% accuracy and mastery of all four foundation skills; speed is not used as mastery evidence. Unit and learner-journey checks for this gate passed in CI on `bf686a9`. The thresholds remain product policy, not validated instructional standards.
-- Fact and skill review intervals are local policy rules. They are not adaptive, do not send notifications, and are not claimed to be optimal for any learner.
-- The method-level Gamma comparison is complete and is recorded in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md). It documents topic correspondences and substantive differences but does not establish provenance, endorsement, verbatim reuse, translation fidelity, or instructional validity; no such claim is made.
-- The line-intersection experience is optional and limited to two-digit operands. It presents grouped arithmetic and carries rather than a full literal line drawing; it is not positioned as a general shortcut.
+- `java`, `javac`, `sdkmanager`, and `adb` are absent from `PATH`; `JAVA_HOME`, `ANDROID_HOME`, and `ANDROID_SDK_ROOT` are unset. The current worktree has not been built or tested locally.
+- GitHub Actions run `52071518389` on previous head `3469f0763c9f3979eef1015a4d4f3ff133d4473e` passed build/lint/JVM tests but all four API 35 emulator jobs failed at `:app:compileDebugAndroidTestKotlin` because of the unresolved `androidx.compose.ui.test.assertDoesNotExist` import in `HomeReviewUiTest.kt`. After removing it, run `52079343912` on code commit `bb5f731` passed, and run `52080538355` on PR head `b6bda6f` also passed build/lint/JVM tests and all four emulator profiles.
+- GitHub's successful run `51465948747` is attached to baseline `c5457d9…` and predates the visual redesign. Its returned timestamp is anomalous relative to the authoritative session date. It does not validate this worktree.
+- Run `51365794561` on `bf686a9` belongs to an earlier branch snapshot and is historical only. Report `52071518389` as the initial failure, `52079343912` as the first successful rerun, and `52080538355` as a successful verification of PR head `b6bda6f`.
+- The attempted download of the older `zarbiqo-release-test-evidence` artifact from run `51727901122` ended with `EOF`; the images were not available for inspection.
 
-## Compatibility and data boundaries
+## Product, math, and learning-method limits
 
-- `minSdk = 21` is a declared compatibility target, not evidence of a successful runtime test on Android 5.0/API 21 or every device/ABI.
-- Legacy fact-table history remains bounded to factors through 20. Larger-number activities record skill progress without creating unsupported multi-digit fact keys.
-- New skill history is additive to existing local fact history. The repository and settings/progress persistence tests passed in CI on API 35, but no API 21 or physical-device migration review has been completed.
-- English/Persian resource parity and RTL/LTR presentation need both static checks and runtime review. Matching string keys do not guarantee natural Persian phrasing, correct shaping, appropriate screen-reader order, or unclipped layouts.
+- Stage advancement requires all earlier-stage skills to be mastered. Per-skill mastery requires at least five attempts, 80% accuracy, and three correct unhinted evidence sessions separated by at least four hours. This is an explicit product rule, not a validated instructional threshold; it may be too restrictive for some learners.
+- Optional timed practice requires at least ten fact answers, 80% accuracy, and mastery of all four foundation skills. Speed is not used as mastery evidence. These thresholds are policy, not evidence of learning efficacy.
+- Fact/skill review intervals are transparent local rules, not adaptive scheduling or a scientifically optimal recommendation; notifications and remote scheduling are not used.
+- The method-level Gamma comparison is recorded in [`GAMMA_SOURCE_TRACEABILITY.md`](GAMMA_SOURCE_TRACEABILITY.md). It establishes topic correspondences and differences only, not provenance, endorsement, verbatim reuse, translation fidelity, or instructional validity.
+- No classroom or controlled learning study has evaluated the curriculum, model sequence, review timing, or mastery gate.
+
+## Compatibility, persistence, and release boundaries
+
+- `minSdk = 21` is a declared compatibility target, not proof of runtime behavior on Android 5/API 21, every device, or every ABI.
+- Existing fact-table history remains bounded to factors through 20. Larger-number activities record skill progress without creating unsupported multi-digit fact keys.
+- New skill history is additive to local fact history. The visual redesign does not change the persistence schema or deliberately reset learner data; CI persistence tests verify fact/skill coexistence, repository recreation, and clearing behavior. Upgrades across real installed app versions are not separately tested on a physical device.
+- PR #16 is open for review; this visual change is not a release. Do not run release/publication workflows.
+- Build metadata reports `versionName = 1.0.2`, while About strings in both locales still display `1.0.1`. This appears to preserve the published stable-version label while `1.0.2` is the source candidate; it was left unchanged and should be clarified before any release.
 
 ## Next verification steps
 
-1. Review screenshots/reports from passing run `51365794561`; a green test suite does not prove visual quality.
-2. Manually review English/Persian at compact and wide sizes, RTL, screen readers, large text, API 21, and a physical device.
-3. Keep source-correspondence statements within the method-level findings in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); the comparison does not justify attribution or alignment claims.
-4. Reassess the strict mastery gate with learners/accessibility review before claiming that it is appropriate for broad classroom use.
+1. Manually inspect the screenshots attached to CI run `52080538355` in English LTR and Persian RTL; check model values, masking/reveal, equation direction, clipping, number formatting, Home statistics and due-review routing.
+2. Complete manual TalkBack/switch-access, large-font, contrast, keyboard/focus, orientation, API 21, and device review; record actual devices and results.
+3. Consider richer but bounded place-value manipulatives only if they improve comprehension without obscuring place labels or making visuals dense.
+4. Reassess mastery/review policy with learner/accessibility feedback before claiming broad suitability or educational efficacy.

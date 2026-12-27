@@ -237,6 +237,7 @@ private fun ScreenContent(
             onStartPractice = viewModel::openPracticeHub,
             onActivities = viewModel::openActivities,
             onReview = viewModel::startRecommendedReview,
+            onReviewSkills = viewModel::openRecommendedSkillReview,
             onDiagnostic = viewModel::startDiagnostic,
             onSkipDiagnostic = { viewModel.openLesson(0) },
             onTable = viewModel::openTable,
