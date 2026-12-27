@@ -1,61 +1,50 @@
-# Current branch — verification report
+# Verification report — active visual-learning redesign
 
-**Date:** 2026-12-20 (UTC)<br>
-**Branch:** `arena/ff374180-jadval-zarb` (PR #12 open, ready for review)<br>
-**Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Status:** GitHub Actions run `51365794561` on `bf686a9` passed JVM unit tests, lint, debug APK assembly, and the connected UI/persistence suite on all four API 35 emulator profiles. Local Gradle is blocked because Java is not installed; no API 21 or physical-device review is claimed. Later edits to the article comparison are documentation-only; the implementation/test code is unchanged.
+**Updated:** 2026-12-20 (UTC)<br>
+**Branch:** `arena/caedb280-jadval-zarb` (active; edits are local and uncommitted)<br>
+**Base / current `HEAD`:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
+**Result:** source-level checks are possible, but no Android build, lint, JVM test, Compose test, emulator run, screenshot review, or device/accessibility review has been performed for this diff.
 
-## Gradle / Android checks
+## Current environment and commands
 
-| Check | Local result | Latest hosted evidence |
+`java`, `javac`, `sdkmanager`, and `adb` are absent from `PATH`; `JAVA_HOME`, `ANDROID_HOME`, and `ANDROID_SDK_ROOT` are unset. Gradle tasks therefore cannot be run in this workspace. Do not treat authored tests or a historical green run as a current pass.
+
+| Check | Current result | Evidence boundary |
 | --- | --- | --- |
-| `./gradlew :app:compileDebugKotlin` | **Not run locally** | `java -version` reports `java: command not found`; compilation passed in CI run `51365794561` on `bf686a9`. |
-| `./gradlew :app:testDebugUnitTest` | **Not run locally** | The JVM unit suite passed in CI run `51365794561` on `bf686a9`. |
-| `./gradlew :app:lintDebug` | **Not run locally** | Lint passed in CI run `51365794561` on `bf686a9`. |
-| `./gradlew :app:connectedDebugAndroidTest` | **Not run locally** | All instrumented tests passed in CI run `51365794561` on API 35 profiles `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet`. |
+| `git diff --check` | **Passed on the final source/docs snapshot** | Whitespace/conflict-marker formatting check only; it does not compile code. |
+| English/Persian XML parse, resource-name parity, format-placeholder parity | **Passed by local Python static check** | Does not compile Android resources or validate the displayed copy. |
+| `R.string` reference resolution | **Passed by local source scan** | Confirms referenced resource names exist; does not compile Kotlin. |
+| Kotlin syntax parse | **Passed for 9 changed source/test files using tree-sitter-kotlin** | Grammar parsing only; it cannot resolve types/imports, run Compose, or replace Kotlin/Android compilation. |
+| Local Markdown link targets | **Passed by local scan** | Checks repository-relative targets; does not validate external URLs. |
+| `:app:assembleDebug` | **Not run** | No local Java/JDK or Android SDK. |
+| `:app:testDebugUnitTest` | **Not run** | No local Java/JDK. |
+| `:app:lintDebug` | **Not run** | No local Java/JDK/Android SDK. |
+| `:app:connectedDebugAndroidTest` | **Not run** | No local Java/JDK/SDK/`adb`/emulator. |
+| Screenshot, TalkBack, switch access, large font, RTL/LTR device review | **Not performed** | No new image is claimed to have been captured or visually inspected. |
 
-Recent CI history:
+The static-check rows above describe source validation only. Exact command outcomes should be recorded here if a configured Android environment becomes available.
 
-| GitHub Actions PR run | Result | Evidence |
-| --- | --- | --- |
-| `51267985015` | **Failed on `05d55cd8a6707917807dfc9f163f433b4887b8fc`** | `:app:mergeDebugResources` failed while flattening `activity_spaced_review_tip` in `values/strings.xml` with an invalid-escape error. A later commit removes the possessive apostrophe; the next CI run passed resource compilation. |
-| `51268468952` | **Failed on `0d1edd23be9d4f7af856705fc8b5f8f6ab1981ae`** | Main Kotlin compilation exposed unresolved `clickable` in `LearningScreens.kt:283`; after that import fix, `:app:compileDebugUnitTestKotlin` failed on generic `assertThrows` calls in `SkillProgressTest.kt:84,92`. A later commit fixes both issues; the next run moved on to lint. Emulator tests were skipped. |
-| `51269086299` | **Failed on `53e374c8fdb1bf2fed7b8c9c8714e0c4b80f16e0`** | `:app:lintDebug` reported `StringFormatInvalid` for the literal `80%` in `curriculum_mastery_rule` (`strings.xml:294`). The next commit sets `formatted="false"` on the three English no-placeholder strings that contain literal percentages. |
-| `51269475155` | **Build/unit/lint passed; API 35 instrumentation failed on `5586064be7f6741acc8a06b31fcd5edaebe07bfb`** | `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` completed successfully. All four emulator profiles failed on Compose tests: two tests called `setContent` on `MainActivity` after it had already installed app content, and the learner-journey test expected the equal-groups activity from stage 0 step 3 (that step is the area-grid lesson). The next commit moves isolated visual tests to `createComposeRule()` and explicitly opens equal-groups from the activity library. |
-| `51271007744` | **Build/unit/lint passed; API 35 instrumentation failed on `177ae8f9d2f3ad1f40a0cff571af576e0c9523fa`** | All four API 35 profiles completed 19 tests with one failure each: `strategyChoiceCanSwitchBetweenDistributiveAndCompensationModels` could not match the exact split-equation substring. The next commit compares rendered semantics before and after switching strategies. |
-| `51362581645` | **Build/unit/lint passed; instrumented-test compilation failed on `867e5f42ae7a62e21ad4e4fa3352208ceeab678c`** | All four API 35 jobs failed at `:app:compileDebugAndroidTestKotlin`: the import for `assertTextContains` had been removed although the hundreds-place UI assertion still uses it. Commit `d630773` restored the import; the next run passed. |
-| `51363911800` | **Passed on `d6307738d0b5ea362665ea69beb0bf3facb476ac`** | JVM unit tests, lint, debug APK assembly, and connected instrumented tests all passed on the four API 35 emulator profiles. |
-| `51365794561` | **Passed on `bf686a9dbe633f106f473bf78c5b539467c6dcc3`** | Follow-up run after documentation updates; JVM unit tests, lint, debug APK assembly, and connected instrumented tests all passed on the four API 35 profiles. |
+## Test source authored (execution pending)
 
-The latest full CI run (`51365794561` on `bf686a9`) passed JVM unit tests, lint, debug APK assembly, and all API 35 instrumented tests. It validated the implementation/test tree at that head; the current article-comparison edits are documentation-only. Local Gradle and API 21/physical-device testing remain unavailable. Static source checks are supplemental, not a substitute for those platform checks.
+- `app/src/test/java/com/zarbiqo/app/domain/CurriculumAndActivityTest.kt`: bilingual lesson fields, exact lesson-model-to-activity mapping, catalog reachability, and existing checked multiplication-method coverage.
+- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/ActivityModelUiTest.kt`: iterates all 24 lessons and 26 activities; checks the direct hundreds result is hidden until a response, solution appears afterward, a partial-product reveal is independent and its accessibility label changes to expose the product, and the ×9 lesson preview uses its own multiplier.
+- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/HomeReviewUiTest.kt`: checks the Home primary action calls the due-skill review route when an unlocked skill is due and compact-width statistics use the wrapped layout.
+- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: checks a fresh learner sees the Home model preview.
 
-## Earlier CI failure (not a validation of the latest edits)
+Test source being present is not a passing result. No test report for these files exists yet.
 
-GitHub Actions run `51263084214` on the earlier PR #11 commit `55830700870e3c0687e0137979d36c5204b5d076` failed at `:app:compileDebugKotlin`; emulator tests were skipped. Check run `158349590488` reported unbraced Persian string interpolations in `ActivityCatalog.kt` and a non-exhaustive `when` missing `LessonModel.AREA_GRID`. Those fixes are included in the current branch; `:app:assembleDebug` passed on `5586064` in run `51269475155`.
+## Historical CI evidence — not a pass for this diff
 
-## Static checks that passed on the current working tree
+- A successful historical GitHub Actions run was observed for `main` at baseline SHA `c5457d9f7f2f000490a5488153e6d5bb651a4953` (run `51465948747`). It predates the visual redesign edits and does not validate them. GitHub returned a creation timestamp later than the authoritative session date; do not use that timestamp as a reliable chronology.
+- Earlier documentation records run `51365794561` on old head `bf686a9` and a different Arena branch/PR. That historical result likewise is not evidence for this working tree.
+- The earlier `zarbiqo-release-test-evidence` artifact download attempt from run `51727901122` ended with `EOF`; its screenshots were not received or visually reviewed.
+- Historical CI/development debugging details remain in [`testing.md`](testing.md) and [`EDUCATIONAL_AUDIT.md`](EDUCATIONAL_AUDIT.md); those reports are snapshots of earlier code, not current validation.
 
-- `git diff --check`: passed; no whitespace errors.
-- Python XML parsing: English and Persian resource files both parse and have no duplicate string names.
-- Resource consistency: both locales contain 362 identical keys with matching format-placeholder multisets; all 308 literal `R.string` references in `app/src/main` resolve.
-- Kotlin interpolation scan: no unbraced ASCII interpolation variable is immediately followed by a Unicode letter (the prior Persian suffix issue pattern).
-- Markdown link scan: 25 README/document files checked; no broken local link targets.
+## Acceptance gate still open
 
-These checks do not compile Android resources, Kotlin, Compose, or tests.
+1. In a JDK 17 + Android SDK/API 35 environment, run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:connectedDebugAndroidTest`; record each task's actual status and run URL if hosted.
+2. Capture the current working-tree code on compact phone, phone, large phone, and tablet profiles in English and Persian. Inspect text clipping, equation direction, digits, model density, answer/reveal/feedback states, and compact Home metrics.
+3. Review focus order, merged/unmerged semantics, target size, TalkBack, switch access, large fonts, contrast, keyboard/d-pad, RTL shaping and at least one API 21 device/profile where available.
+4. Keep educational efficacy, appropriate mastery thresholds, and classroom outcomes explicitly unvalidated unless separately studied.
 
-## Current test coverage and execution status
-
-- `app/src/test/java/com/zarbiqo/app/domain/CurriculumAndActivityTest.kt`: asserts the curriculum/activity catalog counts, bilingual prompt/hint/solution presence, exact products for requested examples and their appearance in activity challenge banks.
-- `app/src/test/java/com/zarbiqo/app/domain/FactProgressTest.kt`: verifies hinted correct responses do not establish independent spaced evidence.
-- `app/src/test/java/com/zarbiqo/app/domain/PracticeReadinessTest.kt`: checks the optional timer requires at least ten fact attempts, 80% accuracy, and mastery of all four foundation skills.
-- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/ActivityModelUiTest.kt`: checks strategy switching and that the hundreds-per-group label and total render. The previous version incorrectly called `setContent` on the already-populated `MainActivity`; these tests now use the Compose test host.
-- `app/src/androidTest/java/com/zarbiqo/app/presentation/ui/LearnerJourneyUiTest.kt`: updates the timer-lock expectation and follows the learning-path/activity-library route to the equal-groups activity rather than assuming the fourth lesson opens it.
-
-The JVM unit suite and the full instrumented suite passed in CI run `51365794561` on all four API 35 profiles, including the strategy-choice semantics-change and hundreds-place-label assertions.
-
-## Open checks
-
-1. Review the passing run's uploaded screenshots and reports if available; do not infer visual quality from test success alone.
-2. Manually review English/Persian on devices, including RTL, large text, compact/wide layouts, accessibility services, and API 21 compatibility.
-3. The method-level comparison is complete in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md). Keep any future source-correspondence statement within its findings; the comparison does not establish provenance, endorsement, wording reuse, or learning validation.
-4. Revisit remaining product risks and platform limits in [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+See [`DESIGN_SPEC.md`](DESIGN_SPEC.md), [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md), and [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) for the requirements and residual risks.

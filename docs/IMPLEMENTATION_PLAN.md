@@ -1,66 +1,42 @@
-# Educational rebuild implementation plan
+# Implementation plan and current audit baseline
 
-**Current branch:** `arena/ff374180-jadval-zarb` (PR #12 open)<br>
-**Base:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9` (`main`)<br>
-**Plan status:** implementation and regression coverage are committed in PR #12. CI run `51365794561` on `bf686a9` passed JVM tests, lint, debug APK assembly, and instrumented tests on all four API 35 emulator profiles. The method-level Gamma comparison is now documented; manual RTL/accessibility/API 21/device review remains open. Local Gradle is unavailable. PR #12 is open for review; no merge or release action was performed.
+## Baseline and scope
 
-## Non-negotiable constraints
+This plan separates an earlier Android verification baseline from the active visual-learning redesign. Historical reports and GitHub runs do not validate uncommitted changes.
 
-- Retain the Zarbiqo brand and `com.zarbiqo.app` application identity.
-- Keep offline/privacy behavior and all pre-existing fact-history/preferences; add new skill progress instead of replacing the storage format.
-- Preserve the historical `v1.0.0` tag/release; do not rewrite history, force-push, or publish a new release.
-- No account, network permission, advertising, analytics, tracking, signing secret/configuration change, or unnecessary dependency.
-- Teach concepts before fact fluency; timer remains optional and only appears after demonstrated fact accuracy and mastery of all four foundation skills.
-- Treat line-intersection exploration as optional and two-digit-limited. Use the completed comparison in `docs/GAMMA_SOURCE_TRACEABILITY.md` for topic-level correspondence only; do not infer source attribution, endorsement, validation, or verbatim reuse from overlap.
-
-## Work plan and current implementation
-
-| Workstream | Intended result | Implementation in this branch | Verification status |
+| Evidence | Exact baseline | What it establishes | What it does **not** establish |
 | --- | --- | --- | --- |
-| 1. Baseline audit | Record existing features and classify `KEEP`/`IMPROVE`/`REBUILD`/`REMOVE`; record data/release constraints and missing evidence | `docs/EDUCATIONAL_AUDIT.md`, repository/source review | Source audit and CI evidence recorded; classroom efficacy and manual accessibility reviews are not claimed. |
-| 2. Curriculum | Six stages, four bilingual lessons per stage, concept-first explanations, examples, connections, misconceptions and correction | `domain/Curriculum.kt`; routed via `presentation/ui/CurriculumScreens.kt` | Debug build and API 35 app flows passed in CI; manual bilingual/RTL visual review remains open. |
-| 3. Tested math | Long products, ten/ones decomposition, partial products, written rows, ×5/×9/×12, ×11 carry, compensation, line-intersection carries, edge guards | `domain/MultiplicationEngine.kt`, `domain/ActivityCatalog.kt` | JVM unit suite passed in CI run `51365794561`. |
-| 4. Activities | All named functional experiences plus checks for every curriculum skill; visuals, hint, four-choice task and explanatory feedback | `domain/ActivityCatalog.kt`; `presentation/LearningViewModel.kt`; `presentation/ui/CurriculumScreens.kt` | Connected Compose tests passed on all four API 35 emulator profiles in CI run `51365794561`; manual visual/accessibility review remains. |
-| 5. Skill progress/migration | Separate skill attempts/mastery/due dates, transparent states, prior-stage unlock and review planner; keep old fact records | `domain/SkillProgress.kt`; `data/SkillProgressCodec.kt`; additive `skill_` keys in existing repository | Unit and connected persistence tests passed in CI on API 35; API 21/legacy-device migration review remains open. Schema stays v1; no destructive migration. |
-| 6. Accessibility/localization/privacy | English/Persian activity and curriculum copy; RTL/LTR math; number-style handling; responsive controls; no new permission/dependency | Both string files, `NumberFormatter`, Compose semantics/scrollable models; privacy docs updated | Static key/placeholder parity and API 35 UI suite passed; TalkBack, switch access, Persian copy quality, and manual visual review remain open. |
-| 7. Gentle timer | Default untimed; offer 60-second round only after ≥10 fact answers at ≥80% accuracy and mastery of all four foundation skills; no penalty or speed mastery | `PracticeReadiness`, `LearningViewModel.startTimedPractice`, `PracticeScreens.kt`, EN/FA copy | Unit eligibility tests and the locked untimed learner journey passed CI run `51365794561`; speed remains excluded from mastery. |
-| 8. Evidence/reporting | Run requested Gradle/Android commands and report exact outcomes, limitations, artifact and release state | Current branch status is in `docs/TESTING_REPORT.md` and `docs/KNOWN_LIMITATIONS.md` | Hosted build/unit/lint/API 35 instrumentation passed in run `51365794561`; local Gradle remains blocked by missing Java. |
+| Local source/test snapshot | Commit `c5457d9f7f2f000490a5488153e6d5bb651a4953` | Reviewed before visual-redesign edits; known prior API 35 profile/test matrix documented in baseline reports. | No test/build result for changes made after this commit. |
+| GitHub Actions run `51465948747` | `c5457d9f7f2f000490a5488153e6d5bb651a4953`, `main`, historical run | Successful conclusion recorded for that exact SHA. | Not the current working tree, not a change-level review, and not visual/accessibility evidence. The returned creation time was later than the authoritative session date, so do not quote it as a reliable chronology. |
+| Current working tree | Active branch `arena/caedb280-jadval-zarb`, based on `c5457d9…` | Source and tests for a child-centered lesson/activity model, Home preview and due-skill route have been authored; English/Persian audits/specs were added. | No post-edit build, lint, JVM/Compose test, emulator, screenshot, TalkBack or manual device evidence. |
 
-## Stage-to-activity mapping
+The last observed GitHub check showed no open PR at that time. That observation may become stale; inspect the active branch and PR state again before any integration decision. No PR/merge/release was requested here.
 
-1. **Discover Multiplication:** `equal-groups-builder`, `array-architect`, `number-line-explorer`, `rectangular-area-explorer`.
-2. **Build Basic Facts:** `zero-one-lab`, `doubling-machine`, `five-from-ten-lab`, `tens-place-value-lab`.
-3. **Discover Patterns:** `double-twice-studio`, `triple-doubling-ladder`, `finger-nine-challenge`, `nine-pattern-detective`, `known-facts-builder`.
-4. **Develop Smart Strategies:** `eleven-builder`, `twelve-decomposition-lab`, `hundreds-place-value-explorer`, `friendly-number-challenge`.
-5. **Multiply Larger Numbers:** `number-split-workshop`, `partial-products-grid`, `area-model-architect`, `standard-algorithm-workshop`, optional `line-intersection-studio`.
-6. **Independent Mastery:** `fact-family-switch`, `real-life-multiplication`, `strategy-choice-challenge`, `spaced-review-practice`.
+## Work completed in source (not runtime-verified)
 
-The activity catalog contains 26 entries because both requested ×9 investigations and both written/optional intersection methods are separate screens; the 24 lesson skills are still distinct and each has an activity mapping.
+- Put a mapped model preview using each lesson's own authored example into lesson screens, with a route to its matching activity.
+- Shared one exhaustive `ActivityModelVisual` model dispatcher between lesson preview and activity sessions.
+- Masked direct activity products before response; added staged reveals for selected partial products, area-box cells, written rows/carries and optional two-digit diagonal steps. Exploratory group/jump/doubling models expose the result of the learner's current construction by design.
+- Added a local equal-groups model to Home; added a due-skill call to `openRecommendedSkillReview`; made compact Home statistics wrap.
+- Added local EN/FA strings and source tests for all 24 lesson routes and 26 activity IDs, bilingual instructional data, exact model mapping, answer visibility/accessibility updates, the ×9 lesson example, due-skill Home routing and the fresh-learner preview.
+- Added these audit/design documents: [`CHILD_FRIENDLY_UX_AUDIT.md`](CHILD_FRIENDLY_UX_AUDIT.md), [`CHILD_FRIENDLY_UX_AUDIT.fa.md`](CHILD_FRIENDLY_UX_AUDIT.fa.md), [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md), [`VISUAL_LEARNING_AUDIT.fa.md`](VISUAL_LEARNING_AUDIT.fa.md), [`VISUAL_REDESIGN_PLAN.md`](VISUAL_REDESIGN_PLAN.md), [`VISUAL_REDESIGN_PLAN.fa.md`](VISUAL_REDESIGN_PLAN.fa.md), [`VISUAL_COMPONENTS.md`](VISUAL_COMPONENTS.md), [`VISUAL_COMPONENTS.fa.md`](VISUAL_COMPONENTS.fa.md), and [`DESIGN_SPEC.md`](DESIGN_SPEC.md)/Persian counterpart.
 
-## Data continuity plan
+The scope and exact answer-visibility model are in [`DESIGN_SPEC.md`](DESIGN_SPEC.md); model-by-model findings and residuals are in [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md). The bilingual route audit records the product-level rationale.
 
-- Preserve the existing fact prefix/codec (`fact_`/`FactProgressCodec`) and all app preferences.
-- Add skill records under `skill_<curriculum-lesson-id>` with a strict codec. Keep the existing preference schema version at 1; do not reinterpret old records.
-- `snapshot()` reads both maps. The explicit user action `clearLearningProgress()` removes both progress prefixes and does not remove preference keys.
-- Fact-table records remain constrained to the historical factor limit; larger-number activity attempts persist against the relevant curriculum skill instead of silently changing the old fact-key contract.
-- Repository and settings/progress persistence checks passed in CI run `51365794561` on API 35. No API 21 or physical-device migration review is claimed.
+## Current verification blockers
 
-## Acceptance checklist for a verifiable handoff
+- `java`, `javac`, `sdkmanager`, and `adb` are absent from `PATH`; JDK/Android SDK environment variables are unset. Gradle build/test/lint and connected UI tests could not run locally.
+- Final static checks passed: `git diff --check`; XML parsing and duplicate-name checks; EN/FA equality for 378 named resources and all format placeholders; resolution of 324 distinct `R.string` references; local Markdown link targets across 35 files; and tree-sitter-kotlin syntax parsing for 9 changed source/test files. These checks do not type-check Kotlin, compile Android resources, run Compose, or render the UI.
+- During that static pass, a duplicate English XML tail after `</resources>` and three missing Persian lesson-model labels were found and corrected; the final XML/parity pass is clean.
+- Prior baseline screenshots are not evidence for the new renderer. An attempted download of the old `zarbiqo-release-test-evidence` artifact ended with `EOF`; the images were not inspected.
+- The task does not request a release, merge, PR or push. Do not start the publication workflow or infer a completed review from historical CI.
 
-- [x] Six required stages with concept-first content and bilingual lesson copy.
-- [x] Required activity names/models are routed to real task screens rather than menu-only placeholders.
-- [x] Math rules have pure-domain code and added tests for carrying, decomposition, compensation, options/generators and edge cases.
-- [x] Skill-level mastery, transparent state, review planning and additive persistence are implemented in source.
-- [x] Optional, non-penalizing timer is gated by foundation mastery and fact accuracy, and never included in a mastery score.
-- [x] English/Persian resources have matching key sets (static XML/resource-key check); existing package ID and manifest permission posture were not changed.
-- [x] Hosted `:app:assembleDebug`, `:app:testDebugUnitTest`, and `:app:lintDebug` pass in CI run `51365794561`.
-- [x] Hosted `:app:connectedDebugAndroidTest` passes on API 35 `small_phone`, `pixel_2`, `pixel_2_xl`, and `pixel_tablet` profiles in CI run `51365794561`.
-- [ ] Review uploaded screenshot renders and manually check TalkBack/switch access, large fonts/contrast, compact/wide/RTL layouts, API 21 and physical-device behavior.
-- [x] Complete and document the method-level comparison against the retrieved Gamma article in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); limit conclusions to the recorded topic correspondences and differences, without inferring provenance or endorsement.
-- [ ] Reinspect branch/PR status before any integration to `main`; PR #12 remains open and no merge/release was requested.
+## Next gate
 
-## Risks and next step
+From a JDK 17 + Android SDK/API 35 environment:
 
-The most important product risk is strict stage gating: three spaced independent sessions for every skill in the previous stage can delay progression for a learner who is already comfortable with a skill. Keep the rule visible; consider a learner-controlled diagnostic/teacher override only after accessibility and learner testing, without weakening the evidence labels. The method-level Gamma comparison is complete and records substantial topic overlap plus differences in sequence, presentation, and practice policy; it does not establish source provenance, endorsement, wording reuse, or educational validity. CI verifies code and flows on API 35, not educational outcomes or universal accessibility.
-
-**Recommended next step:** review the passing CI screenshots/reports in English and Persian and complete manual RTL/accessibility/API 21/device checks. Keep any future source claim within the limits in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md). Keep PR #12 open for review; no public release or merge is requested.
+1. Check `git status --short`, `git diff --check`, and review the full source/string/test diff.
+2. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:connectedDebugAndroidTest` and report each task's actual result.
+3. Capture current code on compact phone, phone, large phone and tablet profiles in English and Persian. Inspect clipped text, equation direction, digit formatting, group/array density, feedback state, RTL alignment and compact statistic wrapping.
+4. Manually inspect screen-reader semantics, target sizing, focus traversal, large font, contrast, keyboard/switch navigation and optional-timer/readiness behavior. Record device and API levels; tests alone do not prove visual quality.
+5. Only after these gates, decide whether to request source review/integration. Preserve current branch identity and release safety rules.

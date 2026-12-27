@@ -56,6 +56,30 @@ class CurriculumAndActivityTest {
     }
 
     @Test
+    fun everyLessonHasBilingualInstructionAndAnActivityForItsOwnModel() {
+        val activityModels = ActivityCatalog.activities.map { it.model }.toSet()
+        assertEquals(LessonModel.entries.toSet(), activityModels)
+        CurriculumCatalog.lessons.forEach { lesson ->
+            listOf(
+                lesson.title,
+                lesson.objective,
+                lesson.explanation,
+                lesson.workedExample,
+                lesson.connectsTo,
+                lesson.commonMistake,
+                lesson.correction,
+            ).forEach { copy ->
+                assertTrue("${lesson.id} has English copy", copy.english.isNotBlank())
+                assertTrue("${lesson.id} has Persian copy", copy.persian.isNotBlank())
+            }
+            assertNotNull(
+                "${lesson.id} has an activity that renders ${lesson.model}",
+                ActivityCatalog.forLesson(lesson.id).firstOrNull { it.model == lesson.model },
+            )
+        }
+    }
+
+    @Test
     fun eachActivityTaskHasFourDistinctChoicesIncludingTheCheckedProduct() {
         ActivityCatalog.activities.forEach { activity ->
             activity.challenges.indices.forEach { index ->

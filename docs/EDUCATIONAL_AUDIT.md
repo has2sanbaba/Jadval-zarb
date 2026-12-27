@@ -1,9 +1,9 @@
 # Educational audit — Zarbiqo rebuild
 
-**Audit date:** 2026-12-20 (UTC)<br>
-**Repository/base:** `has2sanbaba/Jadval-zarb`, current branch based on `main` at `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`<br>
-**Working branch:** `arena/ff374180-jadval-zarb` (PR #12 open)<br>
-**Scope/evidence:** source-level review of the Kotlin/Compose, domain, persistence, resource and test trees, followed by hosted CI. Run `51365794561` on `bf686a9` passed JVM unit tests, lint, debug APK assembly, and connected UI/persistence tests on four API 35 emulator profiles. The current addition is documentation-only; local Gradle remains unavailable here, and API 21, physical-device, accessibility, manual visual, and classroom/outcomes review are not claimed. The method-level article comparison is recorded in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); exact CI outcomes are in [TESTING_REPORT.md](TESTING_REPORT.md).
+**Audit snapshot:** 2026-12-20 (UTC), from the earlier curriculum rebuild.<br>
+**Snapshot base / branch:** `7ae8f9540bb6ac999f0c9c872467ce362fd2f8d9`, `arena/ff374180-jadval-zarb` (historical PR #12; this is not the active branch).<br>
+**Historical evidence:** source-level review of the Kotlin/Compose, domain, persistence, resource and test trees; run `51365794561` on old head `bf686a9` passed JVM unit tests, lint, debug APK assembly, and connected UI/persistence tests on four API 35 emulator profiles. That run does not validate later work.
+**Current task status:** active branch `arena/caedb280-jadval-zarb`, based on `c5457d9f7f2f000490a5488153e6d5bb651a4953`; child-centered visual changes are uncommitted and have not been built or tested. See [TESTING_REPORT.md](TESTING_REPORT.md) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for the current evidence boundary. The method-level article comparison remains in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md); no API 21, physical-device, accessibility, manual visual, or classroom/outcomes review is claimed.
 
 ## Summary
 
@@ -69,4 +69,4 @@ The domain uses `Int` inputs and checked `Long` products. Fact-table persistence
 
 The full Persian Gamma article was retrieved through its WordPress REST API and compared with the current lesson/activity code; findings are summarized in [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md). The comparison confirms overlap in several multiplication topics and records differences in sequencing, place-value framing, line-intersection presentation, and timed-practice policy. It establishes topic correspondence only: no claim is made that Gamma authored, inspired, endorses, or validated the app, and no wording-level or licensing assessment was performed. This source-level audit and its tests cannot establish classroom efficacy.
 
-Manual TalkBack/switch-access, large-text/contrast, API 21 physical-device, landscape/foldable/split-screen, and runtime English/Persian visual checks remain open. Hosted API 35 checks pass on `bf686a9`; the workspace itself has no Java/Android SDK, so local Gradle was not run. The Gamma method comparison is complete but does not establish provenance or outcomes. See [TESTING_REPORT.md](TESTING_REPORT.md) and [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md) for exact evidence and limits.
+For this audit snapshot, hosted API 35 checks passed on `bf686a9`; that is historical evidence only. The active visual-redesign edits are not included in that run. Current local checks and their limits are recorded in [TESTING_REPORT.md](TESTING_REPORT.md). Manual TalkBack/switch-access, large-text/contrast, API 21 physical-device, landscape/foldable/split-screen, runtime English/Persian visual review, and classroom/outcomes evidence remain open. The Gamma method comparison is complete but does not establish provenance or outcomes; see [GAMMA_SOURCE_TRACEABILITY.md](GAMMA_SOURCE_TRACEABILITY.md).
