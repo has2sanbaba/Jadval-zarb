@@ -100,7 +100,8 @@ internal class LearningViewModel(
     fun openLessonActivity() {
         val current = mutableState.value
         val lesson = CurriculumCatalog.lesson(current.lessonLevel, current.lessonStep)
-        val activity = ActivityCatalog.forLesson(lesson.id).firstOrNull()
+        val lessonActivities = ActivityCatalog.forLesson(lesson.id)
+        val activity = lessonActivities.firstOrNull { it.model == lesson.model } ?: lessonActivities.firstOrNull()
         if (activity == null) openActivities() else openActivity(activity.id)
     }
 

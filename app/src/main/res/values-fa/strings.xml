@@ -38,9 +38,11 @@
     <string name="home_recommendation_title">قدم بعدی تو</string>
     <string name="home_begin_title">از مفهوم گروه‌های مساوی شروع کن</string>
     <string name="home_begin_body">ببین گروه‌ها، جمع تکراری و آرایه چطور یک ضرب را به شکل‌های گوناگون نشان می‌دهند.</string>
+    <string name="home_model_caption">سه گروهِ مساویِ چهارتایی</string>
+    <string name="home_model_accessibility">سه گروهِ مساوی داریم و در هر گروه چهار چیز است؛ روی‌هم دوازده چیز می‌شود.</string>
     <string name="home_continue_title">از همان‌جا که بودی ادامه بده</string>
-    <string name="home_review_title">چند واقعیت برای مرور آماده‌اند</string>
-    <string name="home_review_body">یک تمرین کوتاه کمک می‌کند ببینی امروز چه چیزهایی یادت مانده است.</string>
+    <string name="home_review_title">یک واقعیت یا مهارت برای مرور انتخاب کن</string>
+    <string name="home_review_body">با مرور کوتاه، چیزی را که امروز آماده است دوباره تمرین کن.</string>
     <string name="home_quick_check">یک سنجش دوستانه انجام بده</string>
     <string name="home_quick_check_body">پنج پرسش بی‌فشار به پیدا کردن نقطهٔ شروع مناسب کمک می‌کند. می‌توانی از آن بگذری.</string>
     <string name="home_explore">کاوش</string>
@@ -291,6 +293,9 @@
     <string name="home_activities">کاوش در فعالیت‌های تعاملی</string>
     <string name="curriculum_path_subtitle">شش مرحلهٔ پیوسته از گروه‌های مساوی تا انتخابِ مستقلِ راهبرد و مرور پیش می‌روند.</string>
     <string name="curriculum_progress_explainer">اول مفهوم را یاد بگیر. هر مرحله درس‌های کوتاه، مدل‌های دیداری، راهنماییِ آموزشی و سنجشِ مستقل دارد.</string>
+    <string name="curriculum_model_title">ایده را با یک مدل ببین</string>
+    <string name="curriculum_model_hint">کنترل‌ها را امتحان کن. ببین چه چیزی تغییر می‌کند و چه چیزی همان می‌ماند.</string>
+    <string name="curriculum_model_try_activity">با یک چالش کاوش کن</string>
     <string name="curriculum_mastery_rule">تسلط به دست‌کم ۵ تلاش، ۸۰٪ درستی و ۳ نشستِ پاسخِ درستِ بدون راهنمایی نیاز دارد که دست‌کم ۴ ساعت از هم فاصله دارند. راهنمایی به یادگیری کمک می‌کند، اما شاهدِ تسلطِ مستقل نیست.</string>
     <string name="curriculum_stage_progress">%1$s از %2$s مهارت مسلط شده</string>
     <string name="curriculum_stage_open">در دسترس</string>
@@ -307,7 +312,7 @@
     <string name="activities_title">فعالیت‌های تعاملیِ یادگیری</string>
     <string name="activities_subtitle">یک مدل انتخاب کن، راهبردی را بررسی کن و با آهنگ خودت پاسخ بده. زمان‌سنج و امتیازِ عمومی وجود ندارد.</string>
     <string name="activities_open_library">بازکردنِ کتابخانهٔ فعالیت‌ها</string>
-    <string name="activities_review_due">مرورِ %1$s مهارتِ آماده</string>
+    <string name="activities_review_due">مرورِ مهارت‌های موعددار (%1$s)</string>
     <string name="activities_no_session">برای شروع یک فعالیت انتخاب کن.</string>
     <string name="activity_optional_badge">اختیاری</string>
     <string name="activity_optional_notice">این گسترشِ دیداری اختیاری است. روشِ ارزش مکانی را هم امتحان کن؛ هیچ روشی اجباری نیست.</string>
@@ -315,6 +320,16 @@
     <string name="activity_task_number">چالشِ %1$s از %2$s</string>
     <string name="activity_progress_label">مدل را بررسی کن و سپس پاسخ بده</string>
     <string name="activity_model_title">مدل را کاوش کن</string>
+    <string name="activity_model_answer_after_try">با مدل کار کن و بعد پاسخ را انتخاب کن. پس از انتخابت، راه‌حلِ مرحله‌به‌مرحله دیده می‌شود.</string>
+    <string name="activity_reveal_partial_product">برای دیدنِ حاصلِ جزئیِ %1$s ضربدر %2$s لمس کن.</string>
+    <string name="activity_partial_product_revealed">حاصلِ جزئیِ %1$s ضربدر %2$s برابر با %3$s است.</string>
+    <string name="activity_tap_partial_product">برای دیدنِ حاصلِ جزئیِ هر خانه، آن را لمس کن.</string>
+    <string name="activity_next_model_step">نمایشِ گامِ بعدی</string>
+    <string name="activity_model_step_number">گامِ %1$s از %2$s</string>
+    <string name="activity_select_friendly_ten">دهگانِ آشنایی را برای گردکردن انتخاب کن.</string>
+    <string name="activity_round_to">گردکردن به %1$s</string>
+    <string name="activity_next_diagonal">نمایشِ قطرِ بعدی</string>
+    <string name="model_unknown">؟</string>
     <string name="activity_choose_answer">تعداد کل را انتخاب کن</string>
     <string name="activity_feedback_correct">درست است. رابطه را با واژه‌های خودت توضیح بده.</string>
     <string name="activity_feedback_correct_hint">درست است. این بار از راهنمایی کمک گرفتی؛ این تمرینِ مفیدی است، اما شاهدِ تسلطِ مستقل نیست.</string>
@@ -358,6 +373,7 @@
     <string name="topbar_title_activities">فعالیت‌ها</string>
     <string name="topbar_title_activity">فعالیتِ یادگیری</string>
     <string name="activity_fingers_formula">%1$s دهگان + %2$s یکان = %3$s</string>
+    <string name="activity_five_from_ten_model">یک ده، دو گروهِ مساویِ پنج‌تایی است. نصفِ ده، یک گروهِ پنج‌تایی می‌شود.</string>
     <string name="activity_place_value_tens">%1$s یکان به %2$s دهگان، یعنی %3$s، تبدیل می‌شود.</string>
     <string name="activity_written_algorithm_note">در هر رقم ضرب کن، هر حاصلِ جزئی را در مرتبهٔ خودش نگه دار و سپس ردیف‌ها را جمع کن.</string>
     <string name="activity_written_row">رقمِ %1$s در مرتبهٔ %2$s، ردیفِ %3$s را می‌سازد.</string>
