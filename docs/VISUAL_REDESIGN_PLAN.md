@@ -2,7 +2,7 @@
 
 **Branch:** `arena/f8521c80-jadval-zarb` (active)<br>
 **Baseline:** `c5457d9f7f2f000490a5488153e6d5bb651a4953` (`main` was at the same SHA at task start)<br>
-**Status:** source commit `bb5f731` is pushed on the active branch; PR #16 is open. CI run `52080538355` passed build/lint/JVM and all four API 35 emulator profiles; screenshots were captured and uploaded. Manual screenshot/device/accessibility review remains pending; no merge or release is in scope.
+**Status:** visual-learning code commit `bb5f731` was merged to `main` through PR #16 at `466c30e`. CI run `52080538355` passed build/lint/JVM and all four API 35 emulator profiles; screenshots were captured and uploaded. Manual screenshot/device/accessibility review remains pending. Release preparation is separate on active branch `arena/11b32575-jadval-zarb`, where `v1.0.3` is a candidate awaiting merge.
 
 ## 1. Product goals
 
@@ -71,7 +71,7 @@ New learner-facing copy is added to both `values/strings.xml` and `values-fa/str
 - [x] CI run `52080538355` passed build, JVM tests, lint, and connected UI/persistence tests on all four API 35 profiles.
 - [ ] Manually inspect the CI screenshots from the new code on small phone, phone, large phone, and tablet; check Persian RTL and English LTR.
 - [ ] Perform manual TalkBack, switch access, large-font, contrast, landscape, split-screen, foldable, and physical-device/API 21 review.
-- [x] Confirm PR #16 is open from the active branch; merge and release remain out of scope.
+- [x] PR #16 was merged to `main`; no release was performed as part of the visual-learning merge.
 
 ## 6. Verification status and remaining review
 

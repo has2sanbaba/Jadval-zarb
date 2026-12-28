@@ -1,6 +1,6 @@
 # مشخصات طراحی بازطراحی دیداری
 
-**وضعیت:** پیاده‌سازی/ممیزی منبع روی شاخهٔ فعال `arena/f8521c80-jadval-zarb` و code commit `bb5f731` است؛ PR #16 باز است. CI با run `52080538355` روی PR head `b6bda6f`، build/lint/JVM و هر چهار پروفایل emulator API 35 را گذرانده؛ بازبینی دستی تصویر و دسترس‌پذیری همچنان لازم است.<br>
+**وضعیت:** ممیزی منبع برای code commit `bb5f731` از شاخهٔ `arena/f8521c80-jadval-zarb` است؛ PR #16 با merge commit `466c30e` به `main` ادغام شد. CI run `52080538355` روی PR head `b6bda6f`، build/lint/JVM و هر چهار پروفایل emulator API 35 را گذراند؛ بازبینی دستی تصویر و دسترس‌پذیری همچنان لازم است.<br>
 **پایهٔ کار:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`.<br>
 **اسناد مرتبط:** [`VISUAL_REDESIGN_PLAN.fa.md`](VISUAL_REDESIGN_PLAN.fa.md)، [`VISUAL_COMPONENTS.fa.md`](VISUAL_COMPONENTS.fa.md)، [`VISUAL_LEARNING_AUDIT.fa.md`](VISUAL_LEARNING_AUDIT.fa.md)، [`testing.fa.md`](testing.fa.md).
 
