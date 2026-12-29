@@ -1,6 +1,6 @@
 # Visual redesign design specification
 
-**Status:** implementation/source audit on active branch `arena/f8521c80-jadval-zarb`, code commit `bb5f731`; PR #16 is open. CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM and all four API 35 emulator profiles; manual screenshot/accessibility review remains open.<br>
+**Status:** implementation/source audit for code commit `bb5f731` from `arena/f8521c80-jadval-zarb`; PR #16 merged to `main` at `466c30e`. CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM and all four API 35 emulator profiles; manual screenshot/accessibility review remains open.<br>
 **Task baseline:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`.<br>
 **Related docs:** [`VISUAL_REDESIGN_PLAN.md`](VISUAL_REDESIGN_PLAN.md), [`VISUAL_COMPONENTS.md`](VISUAL_COMPONENTS.md), [`VISUAL_LEARNING_AUDIT.md`](VISUAL_LEARNING_AUDIT.md), [`TESTING_REPORT.md`](TESTING_REPORT.md).
 

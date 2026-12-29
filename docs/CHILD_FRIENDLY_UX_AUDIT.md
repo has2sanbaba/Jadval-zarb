@@ -1,7 +1,7 @@
 # Child-first UX audit — Zarbiqo
 
 **Baseline inspected:** `c5457d9f7f2f000490a5488153e6d5bb651a4953` (`main` and the active work branch at audit start)<br>
-**Working branch:** `arena/f8521c80-jadval-zarb` (active; source commit `bb5f731` is pushed; PR #16 is open)<br>
+**Implementation branch:** `arena/f8521c80-jadval-zarb`; source commit `bb5f731` was merged into `main` through PR #16 at `466c30e`.<br>
 **Scope:** Home, learning path, all lesson routes, activity library and sessions, practice, progress, settings, shared Compose components, English/Persian resources, state routing, and available UI tests.<br>
 **Evidence limit:** This container has no `java`, JDK, Android SDK, `adb`, or emulator, so Gradle was not run locally. Earlier run `52071518389` exposed an invalid Compose assertion import; after its removal, CI run `52080538355` passed build/lint/JVM tests and all four API 35 emulator profiles. CI screenshots were captured and uploaded, but have not been visually inspected manually. TalkBack, switch-access, and physical-device review remain open.
 

@@ -4,12 +4,12 @@
 
 - Application ID / namespace: `com.zarbiqo.app`
 - Existing annotated tag: `v1.0.0` (`versionCode` 1), pointing to the original source commit `93f34c6199b83f3459defcfea790e8d3a6dda811`
-- Current source version on this branch: `v1.0.2` (`versionCode` 3), prepared as the next release candidate; **not published yet**
-- Current stable release: `v1.0.1` (`versionCode` 2), published with signed APK/AAB and verification assets
+- Current release candidate on this branch: `v1.0.3` (`versionCode` 4), prepared for the next release; **not published yet**
+- Latest published release: `v1.0.2` (`versionCode` 3), published with signed APK/AAB and verification assets
 - Minimum Android: API 21; compile/target SDK: API 36
 - JDK: 17; Gradle wrapper: 8.13; Android Gradle Plugin: 8.13.2
 
-Release version and `versionCode` are defined in `app/build.gradle.kts`. Do not move, overwrite, or republish v1.0.0 as part of this patch. v1.0.1 is already published; do not rebuild or republish its tag. The next candidate on this branch is v1.0.2 (`versionCode` 3), but it is not public until the change is merged to `main` and the release workflow completes. For later releases, update both version values, run the complete verification workflow, and ensure the version name matches the tag.
+Release version and `versionCode` are defined in `app/build.gradle.kts`. Do not move, overwrite, or republish v1.0.0, v1.0.1, or v1.0.2. The latest published release is v1.0.2 (`versionCode` 3). This branch prepares `v1.0.3` (`versionCode` 4); it is not public until the version bump is merged to `main` and the release workflow completes. For later releases, increment both version values, run the complete verification workflow, and ensure `versionName` exactly matches the tag without the leading `v`.
 
 Manual release dispatches must run from `main` and specify a new `vMAJOR.MINOR.PATCH` tag that matches `versionName`. The tag input has no stale default. If the requested tag already has a published GitHub Release, preflight reports a successful no-op and skips test/build/smoke/publication jobs to protect the existing release and assets.
 
@@ -54,4 +54,6 @@ Release run [50931075309](https://github.com/has2sanbaba/Jadval-zarb/actions/run
 
 The release run confirms the signing inputs were present and usable. The publisher confirmed the configured keystore is persistent and backed up; offline key custody cannot be independently proven by GitHub Actions. Google Play package-name availability for `com.zarbiqo.app` has not been verified; confirm it in the publisher's Play Console before store submission.
 
-**Current release-state correction:** a later read-only `gh release view v1.0.1` check reports a published, non-draft release and lists `Zarbiqo-v1.0.1.apk`, `Zarbiqo-v1.0.1.aab`, `SHA256SUMS.txt`, and `build-info.txt`. This supersedes the earlier draft-only status recorded above; the older paragraph is retained as release history. The active rebuild branch did not change the tag, signing configuration, release, or assets.
+**Current release-state correction:** GitHub currently lists `v1.0.2` as the latest published release; `v1.0.1` is also published, while the `v1.0.0` release record remains unresolved as noted above. The older paragraphs retain the prior release history. The latest published `v1.0.2` tag points to the pre-visual-learning commit `c5457d9`; it does not contain the subsequently merged PR #16 changes.
+
+**Release validation and current candidate:** release workflow run [52086217297](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52086217297) passed the release test gate, including API 35 instrumentation. Its signed APK/AAB job stopped at metadata validation with `Tag version and Gradle versionName do not match`; signing/build/publication never started. This branch fixes the mismatch by setting `versionName = "1.0.3"`, `versionCode = 4`, and matching About copy in both locales. No tag or release was created. After this version bump is merged to `main`, run the manual workflow from `main` with tag `v1.0.3`.

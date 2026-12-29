@@ -1,9 +1,9 @@
 # Known limitations and verification gaps
 
 **Updated:** 2026-12-20 (UTC)<br>
-**Active branch:** `arena/f8521c80-jadval-zarb` (PR #16 open)<br>
-**Base:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
-**Current evidence:** static checks passed. CI run `52080538355` on PR head `b6bda6f` passed build/lint/JVM tests and all four API 35 emulator profiles. It follows the initial failure in `52071518389`, which exposed an invalid Compose assertion import; that import was removed. CI screenshot capture passed, but images have not been reviewed manually, and no TalkBack, switch-access, or physical-device review has been completed. See [`TESTING_REPORT.md`](TESTING_REPORT.md).
+**Active branch:** `arena/11b32575-jadval-zarb` (release-preparation changes; PR pending)<br>
+**Base:** `466c30e403ba92a4b33d29188ff98b8c1b37e8c3`<br>
+**Current evidence:** visual-learning PR #16 is merged. Its source passed CI run `52080538355` on all four API 35 emulator profiles. Release run `52086217297` passed the release test gate, including API 35 instrumentation, but stopped at release metadata validation (`Tag version and Gradle versionName do not match`) before signing/build/publication. This branch prepares `versionName = 1.0.3` and `versionCode = 4`; no tag or release has been created. Local Gradle is unavailable, and screenshots/manual accessibility review remain outstanding. See [`TESTING_REPORT.md`](TESTING_REPORT.md) and [`RELEASING.md`](RELEASING.md).
 
 ## Current visual-learning changes
 
@@ -36,8 +36,8 @@
 - `minSdk = 21` is a declared compatibility target, not proof of runtime behavior on Android 5/API 21, every device, or every ABI.
 - Existing fact-table history remains bounded to factors through 20. Larger-number activities record skill progress without creating unsupported multi-digit fact keys.
 - New skill history is additive to local fact history. The visual redesign does not change the persistence schema or deliberately reset learner data; CI persistence tests verify fact/skill coexistence, repository recreation, and clearing behavior. Upgrades across real installed app versions are not separately tested on a physical device.
-- PR #16 is open for review; this visual change is not a release. Do not run release/publication workflows.
-- Build metadata reports `versionName = 1.0.2`, while About strings in both locales still display `1.0.1`. This appears to preserve the published stable-version label while `1.0.2` is the source candidate; it was left unchanged and should be clarified before any release.
+- Visual-learning PR #16 was merged to `main` at merge commit `466c30e`; its `v1.0.2` base release predates those visual changes. The active branch prepares the next candidate but has not been merged; do not dispatch a release until it reaches `main`.
+- This release-preparation branch aligns `versionName = 1.0.3`, `versionCode = 4`, and the About strings in both locales. The latest published release remains `v1.0.2`; `v1.0.3` is not tagged or published.
 
 ## Next verification steps
 

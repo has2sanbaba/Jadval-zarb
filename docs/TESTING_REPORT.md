@@ -1,11 +1,11 @@
 # Verification report — visual-learning work and Android CI repair
 
 **Updated:** 2026-12-20 (UTC)<br>
-**Active branch:** `arena/f8521c80-jadval-zarb`<br>
-**Base:** `c5457d9f7f2f000490a5488153e6d5bb651a4953`<br>
-**Code commit:** `bb5f731f2d5344d3d1a98e1f5bec890051ab8353`<br>
-**PR head tested by run `52080538355`:** `b6bda6f3f1eb634f0f7544683f4f1b72e4b44ef1`<br>
-**Pull request:** [#16](https://github.com/has2sanbaba/Jadval-zarb/pull/16) is open for review.
+**Active branch:** `arena/11b32575-jadval-zarb`<br>
+**Base:** `466c30e403ba92a4b33d29188ff98b8c1b37e8c3`<br>
+**Visual-learning source commit:** `bb5f731f2d5344d3d1a98e1f5bec890051ab8353`; PR [#16](https://github.com/has2sanbaba/Jadval-zarb/pull/16) is merged at `466c30e`.<br>
+**Visual code tested by run `52080538355`:** PR head `b6bda6f3f1eb634f0f7544683f4f1b72e4b44ef1`.<br>
+**Release candidate on this branch:** `v1.0.3` (`versionCode` 4), not yet merged, tagged, or published.
 
 ## Failed action and successful repair
 
@@ -28,7 +28,7 @@ The import was removed; the assertion call remains, matching the existing Compos
 | EN/FA XML parse, resource key and format-placeholder parity | **Passed: 378 resources per locale** | Does not establish translation quality or visual rendering. |
 | `R.string` resolution | **Passed: 324 distinct keys** | Static source scan. |
 | Kotlin syntax parse | **Passed: 47 app source/test files** | tree-sitter grammar only; CI compilation is the semantic check. |
-| Local Markdown link targets | **Passed: 66 links across 23 docs containing local links** | Local path targets only; external URLs and anchor destinations were not fetched/resolved. |
+| Local Markdown link targets | **Passed: 70 links across 23 docs containing local links** | Local path targets only; external URLs and anchor destinations were not fetched/resolved. |
 | Screenshot/accessibility-service/manual device review | **Not performed** | CI captured emulator evidence; images have not been inspected manually, and TalkBack/switch/large-font review remains open. |
 
 ## Test coverage in the change
@@ -38,6 +38,10 @@ The import was removed; the assertion call remains, matching the existing Compos
 - `HomeReviewUiTest.kt`: due-skill route, persistent Home preview for a returning learner, and compact-width statistics.
 - `LearnerJourneyUiTest.kt`: fresh-learner Home preview and lesson/activity journey coverage.
 - `LocalizedAppScreenshotTest.kt`: localized Home accessibility description and lesson-model title in English and Persian, in addition to emulator screenshot captures.
+
+## Release-preparation follow-up
+
+Release workflow run [`52086217297`](https://github.com/has2sanbaba/Jadval-zarb/actions/runs/52086217297) on merged main commit `466c30e` passed its test gate, including API 35 instrumentation. The signed APK/AAB job stopped at metadata validation with `Tag version and Gradle versionName do not match`; signing, artifact creation, smoke install, and publication were skipped. The active branch now aligns `versionName = 1.0.3`, `versionCode = 4`, and localized About text. Static release-prep checks passed: `git diff --check`, XML and EN/FA key/format-placeholder parity for 378 resources, version metadata consistency, and local Markdown path checks (70 links across 23 docs). Gradle was not run locally because Java is unavailable; CI for this version bump is pending. Merge this version bump to `main` before manually dispatching the release workflow with `v1.0.3`; this branch has not created a tag or release.
 
 ## Remaining review limits
 
